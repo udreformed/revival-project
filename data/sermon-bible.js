@@ -97,3 +97,16 @@ function initLabels(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initLabels,{once:true});
 else initLabels();
 })(window);
+
+/* 제08회 전용 콘텐츠 파일 삽입: 기존 두 페이지(index/sermon-detail)의 스크립트 순서를 유지합니다.
+ * 현재 HTML은 모두 data/sermon-bible.js 뒤에서 설교 UI 스크립트를 실행합니다.
+ * 원래 개역개정 4판 성경 로더의 본문·기능은 위에서 전혀 변경하지 않았습니다.
+ */
+(function(){
+ var src='data/sermon-08-content.js?v=20261201-final-v1';
+ if(document.readyState==='loading'){
+  document.write('<script src="'+src+'"><\/script>');
+ }else if(!document.querySelector('script[src*="sermon-08-content.js"]')){
+  var s=document.createElement('script');s.src=src;s.async=false;document.head.appendChild(s);
+ }
+})();
