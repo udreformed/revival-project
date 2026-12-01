@@ -1,0 +1,19 @@
+/* 제8회 특별 신학 각주: 관련 참고 도서 카드 바로 아래에 표시. 원고·아웃라인은 건드리지 않습니다. */
+(function(){'use strict';
+ if(new URLSearchParams(location.search).get('sermon')!=='8')return;
+ var ID='sermon08-theology-footnote';
+ var html="<div id=\"sermon08-theology-footnote\" style=\"margin:19px 0 0\"><h3 style=\"margin:0 0 9px;color:#215b51;font-size:17px\">특별 신학 각주</h3><details class=\"sermon-research-footnote\" style=\"margin:27px 0;padding:19px 21px;border:1px solid #bbd8c9;border-radius:12px;background:#f4f9f5\"><summary style=\"font-weight:850;color:#23665c;cursor:pointer;font-size:16px\">특별 신학 각주 01 · ‘영과 진리로 예배한다’는 뜻과 주석가들의 해석</summary><div style=\"margin-top:12px\"><p style=\"font-size:12px;color:#648071\">주본문: 요한복음 4:23–24</p><section style=\"padding:13px 0;border-bottom:1px solid #dce8e1\"><h4 style=\"margin:0 0 7px;color:#215b51;font-size:16px\">D. A. 카슨 — 성령과 그리스도 안에서 이루어지는 예배</h4><p style=\"margin:0 0 8px!important;color:#354b45;font-size:14px;line-height:1.9\">카슨은 ‘영과 진리’를 두 개의 독립 조건으로 보지 않습니다. 영이신 하나님은 성육신하신 말씀 안에서 자신을 계시하셨고, 참된 예배는 성령의 사역으로 가능하며 그리스도를 통해 계시된 하나님의 진리에 일치합니다. 장소의 변화만이 아니라 예수 그리스도의 십자가와 부활·높아지심으로 시작된 새로운 예배의 시대가 중심입니다.</p><p style=\"margin:0!important;font-size:12px;line-height:1.75;color:#617b6d\"><b>출처:</b> D. A. Carson, <i>The Gospel According to John</i> (PNTC, 1991), John 4:21–26, esp. 4:23–24. 관련: John 1:18; 2:19–22; 14:6; 16:7.</p></section><section style=\"padding:13px 0;border-bottom:1px solid #dce8e1\"><h4 style=\"margin:0 0 7px;color:#215b51;font-size:16px\">크레이그 키너 — 성령께서 가능하게 하시는 예배</h4><p style=\"margin:0 0 8px!important;color:#354b45;font-size:14px;line-height:1.9\">키너는 ‘영’을 인간 내면의 열정만이 아니라 하나님의 성령과 연결합니다. ‘영과 진리’는 요한복음에 반복되는 ‘진리의 성령’이라는 표현과 밀접하며, 성령께서는 예수 그리스도를 드러내십니다. 이는 영적 감정이나 경험 자체를 모두 부정한다는 뜻이 아닙니다.</p><p style=\"margin:0!important;font-size:12px;line-height:1.75;color:#617b6d\"><b>출처:</b> Craig S. Keener, <i>The Gospel of John: A Commentary</i>, vol. 1, John 4:21–26, esp. “Worship in Spirit,” “Worship in Truth,” “God Is a Spirit.” 관련: John 14:17, 26; 15:26; 16:13.</p></section><section style=\"padding:13px 0;border-bottom:1px solid #dce8e1\"><h4 style=\"margin:0 0 7px;color:#215b51;font-size:16px\">헤르만 리더보스 — 그리스도로 시작된 새 시대의 예배</h4><p style=\"margin:0 0 8px!important;color:#354b45;font-size:14px;line-height:1.9\">리더보스는 ‘영과 진리’를 단순히 외적 제의보다 진심이 중요하다는 뜻으로 축소하지 않습니다. 그리스도의 오심으로 특정 성소를 중심으로 한 옛 제도의 시대를 넘어서는 구원 역사의 새로운 국면이 열렸고, 성령을 통하여 하나님께 나아가는 길이 열렸음을 강조합니다.</p><p style=\"margin:0!important;font-size:12px;line-height:1.75;color:#617b6d\"><b>출처:</b> Herman N. Ridderbos, <i>The Gospel of John: A Theological Commentary</i> (1997), John 4:20–26, esp. 4:23–24. 관련: John 1:17; 14:6.</p></section><section style=\"padding:13px 0;border-bottom:1px solid #dce8e1\"><h4 style=\"margin:0 0 7px;color:#215b51;font-size:16px\">스티븐 차녹 — 하나님의 본성에 합당한 내적 경배</h4><p style=\"margin:0 0 8px!important;color:#354b45;font-size:14px;line-height:1.9\">차녹은 하나님의 영이심이 예배의 기초이며 계시된 뜻은 예배의 규칙이라고 설명합니다. 영적 예배는 그리스도 안에서 완성된 복음 시대의 예배와 연결되며, 외적 의식만으로 충분하지 않고 성령의 도우심 가운데 마음과 믿음으로 하나님께 나아가야 합니다. 구약의 참된 신자들에게도 마음의 경배가 있었다는 점을 인정합니다.</p><p style=\"margin:0!important;font-size:12px;line-height:1.75;color:#617b6d\"><b>출처:</b> Stephen Charnock, <i>The Existence and Attributes of God</i>, Discourse III, “On God’s Being a Spirit”; Discourse IV, “On Spiritual Worship” (John 4:24).</p></section></div></details></div>";
+ function place(){
+   if(document.getElementById(ID))return true;
+   var sec=document.querySelector('#sermonDocument .sermon-reference-books-section');
+   if(!sec)return false;
+   sec.insertAdjacentHTML('beforeend',html);
+   return true;
+ }
+ function init(){
+   if(place())return;
+   var ob=new MutationObserver(function(){if(place())ob.disconnect();});
+   ob.observe(document.documentElement,{childList:true,subtree:true});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();

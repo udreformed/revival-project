@@ -103,10 +103,22 @@ else initLabels();
  * 원래 개역개정 4판 성경 로더의 본문·기능은 위에서 전혀 변경하지 않았습니다.
  */
 (function(){
- var src='data/sermon-08-content.js?v=20261201-final-v1';
+ var src='data/sermon-08-content.js?v=20261201-short-v2';
  if(document.readyState==='loading'){
   document.write('<script src="'+src+'"><\/script>');
  }else if(!document.querySelector('script[src*="sermon-08-content.js"]')){
   var s=document.createElement('script');s.src=src;s.async=false;document.head.appendChild(s);
  }
+})();
+
+/* 제8회만: 제7회와 같은 파일 분리형 음성 낭독과 참고도서 아래 신학 각주. */
+(function(){'use strict';
+ if(new URLSearchParams(location.search).get('sermon')!=='8')return;
+ var list=['data/sermon-08-tts-sync.js?v=20261201-short-v2',
+           'data/sermon-08-theology-footnote.js?v=20261201-short-v2'];
+ list.forEach(function(src){
+   if(document.querySelector('script[src^="'+src.split('?')[0]+'"]'))return;
+   if(document.readyState==='loading')document.write('<script src="'+src+'"><\/script>');
+   else {var s=document.createElement('script');s.src=src;s.async=false;document.head.appendChild(s);}
+ });
 })();
