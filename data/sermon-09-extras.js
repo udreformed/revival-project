@@ -43,51 +43,37 @@
       {
         title:'[1] 잠언 8:22–31 · 영원한 지혜의 의인화와 창조의 기쁨',
         author:'Bruce K. Waltke, The Book of Proverbs: Chapters 1–15 (NICOT); Tremper Longman III, Proverbs (BCOTWP)',
-        text:'두 주석은 지혜의 시적 의인화와 창조의 기쁨을 해설하지만 8:22 및 8:30의 세부 번역에는 차이가 있습니다. 지혜를 독립된 신이나 창조된 성자의 자서전으로 해석하지 않습니다.',
-        source:'사용자 제공 잠언 8장 주석 발췌 및 제9회 주석 5종 비교연구',
-        heading:1
+        text:'두 주석은 지혜의 시적 의인화와 창조의 기쁨을 해설하지만 8:22 및 8:30의 세부 번역에는 차이가 있습니다. 지혜를 독립된 신이나 창조된 성자의 자서전으로 해석하지 않습니다.'
       },
       {
         title:'[2] 잠언 8:32–36 · 지혜의 생명 초청',
         author:'Bruce K. Waltke (NICOT); Tremper Longman III (BCOTWP)',
-        text:'지혜를 듣는 삶과 거부하는 삶의 대조를 잠언 자체의 문맥에서 우선 해석합니다. 잠언의 생명·죽음 표현을 신약의 칭의 교리와 직접 동일시하지 않습니다.',
-        source:'사용자 제공 잠언 주해 비교·설교 확정 원고',
-        heading:3
+        text:'지혜를 듣는 삶과 거부하는 삶의 대조를 잠언 자체의 문맥에서 우선 해석합니다. 잠언의 생명·죽음 표현을 신약의 칭의 교리와 직접 동일시하지 않습니다.'
       },
       {
         title:'[3] 고린도전서 1:18–24 · 십자가가 하나님의 지혜임',
         author:'Gordon D. Fee, The First Epistle to the Corinthians (NICNT, 2014); Roy E. Ciampa · Brian S. Rosner, The First Letter to the Corinthians (PNTC)',
-        text:'고린도 교회의 인간적 자랑과 세상 지혜를 배경으로, 십자가에 나타난 구원의 지혜가 인간의 수양이나 기발한 처세법이 아니라 하나님의 구원 행위임을 확인합니다.',
-        source:'사용자 제공 고전 1장 주석 발췌 및 주석 5종 비교연구',
-        heading:4
+        text:'고린도 교회의 인간적 자랑과 세상 지혜를 배경으로, 십자가에 나타난 구원의 지혜가 인간의 수양이나 기발한 처세법이 아니라 하나님의 구원 행위임을 확인합니다.'
       },
       {
         title:'[4] 고린도전서 1:30 · 하나님 주도적 구원과 그리스도와의 연합',
         author:'Anthony C. Thiselton, The First Epistle to the Corinthians (NIGTC, 2000); David E. Garland, 1 Corinthians (BECNT, 2003)',
-        text:'하나님께서 우리를 그리스도 안에 있게 하셨다는 선언이 우선합니다. 의로움·거룩함·구원함은 그리스도를 떠나 독립적으로 소유하는 공로가 아닙니다. 문장 구조에 대한 해석상의 차이는 있지만 두 주석 모두 은혜와 그리스도께 속함을 강조합니다.',
-        source:'사용자 제공 디셀턴 1:26–31 및 갈런드 1:26–31 발췌, 심화 비교연구 v5',
-        heading:4
+        text:'하나님께서 우리를 그리스도 안에 있게 하셨다는 선언이 우선합니다. 의로움·거룩함·구원함은 그리스도를 떠나 독립적으로 소유하는 공로가 아닙니다. 문장 구조에 대한 해석상의 차이는 있지만 두 주석 모두 은혜와 그리스도께 속함을 강조합니다.'
       },
       {
         title:'[5] 고린도전서 2:7 · 만세 전에 정하신 구원 지혜',
         author:'Anthony C. Thiselton, NIGTC (1 Cor 2:6–9); David E. Garland, BECNT',
-        text:'십자가의 구원은 인간의 죄를 보고 급히 마련한 임시방편이 아닙니다. 다만 이 구절의 구원 지혜와 잠언 8장의 시적 창조 이전 지혜를 동일한 문장 의미로 취급하지 않습니다.',
-        source:'사용자 제공 디셀턴 2:6–9 및 로고스 주석 심화연구 v4–v5',
-        heading:4
+        text:'십자가의 구원은 인간의 죄를 보고 급히 마련한 임시방편이 아닙니다. 다만 이 구절의 구원 지혜와 잠언 8장의 시적 창조 이전 지혜를 동일한 문장 의미로 취급하지 않습니다.'
       },
       {
         title:'[6] 십자가의 대속과 하나님의 공의·사랑',
         author:'Stephen Charnock, The Existence and Attributes of God, Discourse on Divine Wisdom',
-        text:'죄에 대한 거룩하신 반대와 죄인을 향한 사랑이 그리스도의 구속 안에서 함께 드러난다는 주제의 신학적 배경입니다. 설교에 실린 차녹 언급은 연구 내용을 한국어로 요약한 것으로, 검증되지 않은 영문 문장을 따옴표로 제시하지 않습니다.',
-        source:'사용자 제공 차녹 원전 연구 및 제9회 확정 설교 원고',
-        heading:4
+        text:'죄에 대한 거룩하신 반대와 죄인을 향한 사랑이 그리스도의 구속 안에서 함께 드러난다는 주제의 신학적 배경입니다. 설교에 실린 차녹 언급은 연구 내용을 한국어로 요약한 것으로, 검증되지 않은 영문 문장을 따옴표로 제시하지 않습니다.'
       },
       {
         title:'[7] 결론 · 하나님을 경외하고 하나님만 자랑함',
         author:'Anthony C. Thiselton (NIGTC); David E. Garland (BECNT); 잠언 9:10 및 고린도전서 1:31의 정경적 연결',
-        text:'고린도전서 1:31은 예레미야 9:23–24의 인간의 지혜를 자랑하지 말라는 맥락과 연결됩니다. 잠언 9:10은 고린도전서 1:31의 직접 인용이 아니므로 별개의 본문이라는 구분을 유지합니다. 하나님 경외는 구원의 공로가 아니라 은혜를 받은 삶의 근본적 지향입니다.',
-        source:'사용자 제공 디셀턴·갈런드 주석 심화비교 v5, 확정 원고',
-        heading:5
+        text:'고린도전서 1:31은 예레미야 9:23–24의 인간의 지혜를 자랑하지 말라는 맥락과 연결됩니다. 잠언 9:10은 고린도전서 1:31의 직접 인용이 아니므로 별개의 본문이라는 구분을 유지합니다. 하나님 경외는 구원의 공로가 아니라 은혜를 받은 삶의 근본적 지향입니다.'
       }
     ];
 
@@ -120,9 +106,7 @@
       el.className = 'sermon09-note';
       el.id = 'sermon09-note-' + (i+1);
       el.innerHTML = '<strong>' + safe(f.title) + '</strong>' +
-        '<div><em>' + safe(f.author) + '</em></div><div>' + safe(f.text) + '</div>' +
-        '<small>근거: ' + safe(f.source) + '</small>' +
-        '<small><a href="#sermon09-section-' + f.heading + '">상세 아웃라인의 해당 부분으로 돌아가기</a></small>';
+        '<div><em>' + safe(f.author) + '</em></div><div>' + safe(f.text) + '</div>';
       notesSection.appendChild(el);
     });
     const theo = document.createElement('div');
