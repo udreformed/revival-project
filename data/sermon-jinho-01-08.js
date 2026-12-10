@@ -76,3 +76,17 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true});
   else init();
 })();
+
+/* 제8회 주제문·주제단락 교정: 확정 원고·상세 아웃라인 및 타 회차는 불변.
+ * 기존 제8회 데이터 로드 후, 상세 페이지 렌더링 전에 두 항목만 교체합니다.
+ */
+(function () {
+  'use strict';
+  if (!/sermon-detail(?:\.html)?\/?$/.test(location.pathname)) return;
+  if (new URLSearchParams(location.search).get('sermon') !== '8') return;
+  const sermons = window.SERMON_SERIES_DATA && window.SERMON_SERIES_DATA.sermons;
+  const target = Array.isArray(sermons) ? sermons.find(s => s.order === 8) : null;
+  if (!target) return;
+  target.mainStatement = '영이신 하나님께서는 인간의 형상이나 특정 장소에 갇히지 않으시며, 예수 그리스도를 통해 자신을 계시하시고 성령 안에서 영과 진리로 예배하는 자들을 찾으십니다.';
+  target.themeParagraph = '사마리아 여인은 예배할 장소를 물었지만, 예수님께서는 예배받으시는 하나님이 어떤 분이신지부터 밝히셨습니다. 하나님은 영이시므로 사람의 형상이나 특정 장소, 감각적 경험에 갇히지 않으십니다. 금송아지 사건과 성전의 역사는 인간이 하나님을 자기 방식으로 제한하려는 오류를 드러내며, 예배는 반드시 하나님께서 알려 주신 진리에 근거해야 함을 보여 줍니다. 그러나 보이지 않는 하나님께서는 예수 그리스도를 통해 자신을 나타내셨고, 그리스도의 오심으로 새로운 예배의 때가 열렸습니다. 그러므로 우리는 성령의 도우심으로 그리스도 안에서 계시된 진리를 따라 하나님께 참되게 예배해야 합니다.';
+})();
