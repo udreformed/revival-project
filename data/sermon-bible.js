@@ -42,7 +42,6 @@ function rowsFor(ref,book){
 }
 async function show(refs,node){
   if(!node)return;
-  // 비동기 연속 클릭에 의한 이전 결과 덮어쓰기를 방지합니다.
   const token=String((Number(node.dataset.bibleRequestId)||0)+1);
   node.dataset.bibleRequestId=token;
   node.innerHTML='<p class="scripture-loading">개역개정 4판 본문을 불러오는 중입니다…</p>';
@@ -76,7 +75,6 @@ function commentaryUrl(ref){
   return url.toString();
 }
 root.KRVBible={show,commentaryUrl,safe};
-// HTML 템플릿의 예전 '개역한글' 안내를 실제 로더와 일치시키는 표시 보정입니다.
 function relabel(){
   const targets=document.querySelectorAll('#sermonDocument h2,#popoverTitle,#sermonDocument [aria-label]');
   targets.forEach(el=>{
@@ -116,6 +114,19 @@ else initLabels();
  if(new URLSearchParams(location.search).get('sermon')!=='8')return;
  var list=['data/sermon-08-tts-sync.js?v=20261201-short-v2',
            'data/sermon-08-theology-footnote.js?v=20261201-short-v2'];
+ list.forEach(function(src){
+   if(document.querySelector('script[src^="'+src.split('?')[0]+'"]'))return;
+   if(document.readyState==='loading')document.write('<script src="'+src+'"><\/script>');
+   else {var s=document.createElement('script');s.src=src;s.async=false;document.head.appendChild(s);}
+ });
+})();
+
+/* 제09회: 제08회와 동일한 자동 연동 방식. 다른 회차의 콘텐츠·본문 로더는 그대로 둡니다. */
+(function(){'use strict';
+ var list=['data/sermon-09-content.js?v=20261210-final-v1'];
+ if(new URLSearchParams(location.search).get('sermon')==='9'){
+   list.push('data/sermon-09-extras.js?v=20261210-final-v1');
+ }
  list.forEach(function(src){
    if(document.querySelector('script[src^="'+src.split('?')[0]+'"]'))return;
    if(document.readyState==='loading')document.write('<script src="'+src+'"><\/script>');
