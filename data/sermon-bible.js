@@ -133,3 +133,22 @@ else initLabels();
    else {var s=document.createElement('script');s.src=src;s.async=false;document.head.appendChild(s);}
  });
 })();
+
+
+/* 2026-12-10 공통 설교 TTS/참고자료 형식: 1~8회 기본 음성 Jinho,
+ * 제9회 관련 참고 도서·주해 참고 주석·Theo10 카드 형식 통일.
+ * 상세페이지에서만 동작하며, 다른 설교 원고 및 성경 로더는 변경하지 않습니다.
+ */
+(function(){'use strict';
+ if(!document.getElementById('sermonDocument'))return;
+ var order=Number(new URLSearchParams(location.search).get('sermon'))||1;
+ var file=(order>=1 && order<=8)?'sermon-jinho-01-08.js':
+          order===9?'sermon-09-references-unified.js':null;
+ if(!file)return;
+ var src='data/'+file+'?v=20261210-jinho-unified-v1';
+ if(document.readyState==='loading')document.write('<script src="'+src+'"><\/script>');
+ else if(!document.querySelector('script[src*="'+file+'"]')){
+   var script=document.createElement('script');script.src=src;script.async=false;
+   document.head.appendChild(script);
+ }
+})();
