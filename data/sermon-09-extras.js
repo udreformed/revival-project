@@ -157,7 +157,7 @@
       '<button type="button" data-action="pause">일시정지</button>' +
       '<button type="button" data-action="stop">정지</button>' +
       '<label>속도 <select data-action="speed" aria-label="낭독 속도"><option value="0.8">0.8배</option><option value="0.9">0.9배</option><option value="1" selected>1.0배</option><option value="1.1">1.1배</option><option value="1.2">1.2배</option></select></label>' +
-      '<label>한국어 음성 <select data-action="voice" aria-label="한국어 음성 선택"><option value="">자동</option></select></label>' +
+      '<label>목소리 <select data-action="voice" aria-label="한국어 음성 선택 (남성 우선)"><option value="">한국어 남성 자동</option></select></label>' +
       '</div><p class="sermon09-tts-status" role="status" aria-live="polite">화면의 확정 원고를 직접 낭독합니다.</p>';
     manuscript.insertBefore(tts,manuscript.firstChild);
     const status=tts.querySelector('.sermon09-tts-status');
@@ -166,15 +166,33 @@
     const stopBtn=tts.querySelector('[data-action="stop"]');
     const speed=tts.querySelector('[data-action="speed"]');
     const voiceSelect=tts.querySelector('[data-action="voice"]');
+    // Web Speech API에는 gender 속성이 없으므로, 알려진 한국어 남성 음성 이름을 우선 식별합니다.
+    // 남성으로 확인되지 않은 음성을 자동 선택해 여성 음성이 재생되지 않도록 합니다.
+    const maleVoiceName = /(?:in[\s-]?joon|hyun[\s-]?su|bong[\s-]?jin|min[\s-]?sung|jun[\s-]?su|jun[\s-]?woo|jung[\s-]?woo|si[\s-]?woo|sang[\s-]?hoon|seung[\s-]?jun|jong[\s-]?ho|ki[\s-]?yu|male|\uB0A8\uC131|\uB0A8\uC790|\uC778\uC900|\uD604\uC218|\uBD09\uC9C4|\uBBFC\uC131|\uC900\uC218|\uC900\uC6B0|\uC815\uC6B0|\uC2DC\uC6B0|\uC0C1\uD6C8|\uC2B9\uC900|\uC885\uD638)/i;
     let koreanVoices=[];
+    let maleVoices=[];
     function refreshVoices() {
-      const v=voiceSelect.value;
+      const selected=voiceSelect.value;
+      const oldVoice=selected!==''?koreanVoices[Number(selected)]:null;
       koreanVoices=synth.getVoices().filter(x=>/^ko(?:[-_]|$)/i.test(x.lang));
-      voiceSelect.innerHTML='<option value="">자동</option>';
+      maleVoices=koreanVoices.filter(x=>maleVoiceName.test(x.name));
+      // 확인된 남성 음성부터 표시하되, 사용자가 다른 목소리를 직접 고를 수도 있습니다.
+      koreanVoices.sort((a,b)=>Number(maleVoiceName.test(b.name))-Number(maleVoiceName.test(a.name)));
+      voiceSelect.innerHTML='<option value="">한국어 남성 자동</option>';
       koreanVoices.forEach((voice,i)=>{
-        const o=document.createElement('option');o.value=String(i);o.textContent=voice.name;voiceSelect.appendChild(o);
+        const o=document.createElement('option');o.value=String(i);
+        o.textContent=(maleVoiceName.test(voice.name)?'남성 · ':'')+voice.name;
+        voiceSelect.appendChild(o);
       });
-      if (Array.from(voiceSelect.options).some(o=>o.value===v)) voiceSelect.value=v;
+      if(oldVoice){
+        const n=koreanVoices.findIndex(x=>x.voiceURI===oldVoice.voiceURI&&x.name===oldVoice.name);
+        voiceSelect.value=n>=0?String(n):'';
+      }
+      if(!maleVoices.length){
+        status.textContent='이 기기에서 확인되는 한국어 남성 음성이 없습니다. 남성 음성을 추가하거나 목소리 목록에서 직접 선택해 주세요.';
+      } else if(voiceSelect.value===''){
+        status.textContent='남성 음성 자동 선택: '+maleVoices[0].name;
+      }
     }
     refreshVoices();
     if (synth.addEventListener) synth.addEventListener('voiceschanged',refreshVoices);
@@ -216,8 +234,15 @@
       const item=queue[pos];
       const utterance=new SpeechSynthesisUtterance(item.text);
       utterance.lang='ko-KR';utterance.rate=Number(speed.value);
-      const v=koreanVoices[Number(voiceSelect.value)];
-      if(voiceSelect.value!==''&&v)utterance.voice=v;
+      // 자동 모드에서는 실제로 알려진 남성 한국어 음성만 사용합니다.
+      // 음성 선택을 바꾼 경우에는 사용자의 직접 선택이 우선합니다.
+      const v=voiceSelect.value===''?maleVoices[0]:koreanVoices[Number(voiceSelect.value)];
+      if(!v){
+        endPlayback();
+        status.textContent='한국어 남성 음성이 없습니다. 기기의 한국어 남성 TTS 음성을 설치하거나 목록에서 목소리를 선택해 주세요.';
+        return;
+      }
+      utterance.voice=v;
       utterance.onend=()=>{if(generation!==seq)return;pos++;playNext(generation);};
       utterance.onerror=event=>{if(generation!==seq)return; if(event.error==='interrupted'||event.error==='canceled')return;pos++;playNext(generation);};
       status.textContent=(active<0?'전체 원고':'선택한 부분')+' 낭독 중 · '+(pos+1)+' / '+queue.length;
