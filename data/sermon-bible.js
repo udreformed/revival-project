@@ -123,9 +123,9 @@ else initLabels();
 
 /* 제09회: 제08회와 동일한 자동 연동 방식. 다른 회차의 콘텐츠·본문 로더는 그대로 둡니다. */
 (function(){'use strict';
- var list=['data/sermon-09-content.js?v=20261210-final-v1'];
+ var list=['data/sermon-09-content.js?v=20261213-final-v2'];
  if(new URLSearchParams(location.search).get('sermon')==='9'){
-   list.push('data/sermon-09-extras.js?v=20261210-final-v1');
+   list.push('data/sermon-09-extras.js?v=20261213-final-v2');
  }
  list.forEach(function(src){
    if(document.querySelector('script[src^="'+src.split('?')[0]+'"]'))return;
@@ -145,7 +145,7 @@ else initLabels();
  var file=(order>=1 && order<=8)?'sermon-jinho-01-08.js':
           order===9?'sermon-09-references-unified.js':null;
  if(!file)return;
- var src='data/'+file+'?v=20261210-jinho-unified-v1';
+ var src='data/'+file+'?v='+(order===9?'20261213-final-v2':'20261210-jinho-unified-v1');
  if(document.readyState==='loading')document.write('<script src="'+src+'"><\/script>');
  else if(!document.querySelector('script[src*="'+file+'"]')){
    var script=document.createElement('script');script.src=src;script.async=false;

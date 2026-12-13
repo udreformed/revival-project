@@ -80,7 +80,7 @@
     const outline = documentRoot.querySelector('.sermon-outline-detail');
     if (outline) {
       const hs = Array.from(outline.querySelectorAll('h3'));
-      const anchors = {1:[1],2:[1],3:[2],4:[3,4,5,6],5:[7]};
+      const anchors = {1:[1,2],2:[3,6],3:[4,2,7],4:[5,7],5:[5],6:[7]};
       hs.forEach((h,i) => {
         h.id = 'sermon09-section-' + i;
         (anchors[i] || []).forEach(n => {
@@ -157,7 +157,7 @@
       '<button type="button" data-action="pause">일시정지</button>' +
       '<button type="button" data-action="stop">정지</button>' +
       '<label>속도 <select data-action="speed" aria-label="낭독 속도"><option value="0.8">0.8배</option><option value="0.9">0.9배</option><option value="1" selected>1.0배</option><option value="1.1">1.1배</option><option value="1.2">1.2배</option></select></label>' +
-      '<label>목소리 <select data-action="voice" aria-label="한국어 음성 선택 (남성 우선)"><option value="">한국어 남성 자동</option></select></label>' +
+      '<label>목소리 <select data-action="voice" aria-label="한국어 음성 선택 (Jinho 기본)"><option value="">Jinho 기본</option></select></label>' +
       '</div><p class="sermon09-tts-status" role="status" aria-live="polite">화면의 확정 원고를 직접 낭독합니다.</p>';
     manuscript.insertBefore(tts,manuscript.firstChild);
     const status=tts.querySelector('.sermon09-tts-status');
@@ -166,52 +166,40 @@
     const stopBtn=tts.querySelector('[data-action="stop"]');
     const speed=tts.querySelector('[data-action="speed"]');
     const voiceSelect=tts.querySelector('[data-action="voice"]');
-    // Web Speech API에는 gender 속성이 없으므로, 알려진 한국어 남성 음성 이름을 우선 식별합니다.
-    // 남성으로 확인되지 않은 음성을 자동 선택해 여성 음성이 재생되지 않도록 합니다.
-    const maleVoiceName = /(?:in[\s-]?joon|hyun[\s-]?su|bong[\s-]?jin|min[\s-]?sung|jun[\s-]?su|jun[\s-]?woo|jung[\s-]?woo|si[\s-]?woo|sang[\s-]?hoon|seung[\s-]?jun|jong[\s-]?ho|ki[\s-]?yu|male|\uB0A8\uC131|\uB0A8\uC790|\uC778\uC900|\uD604\uC218|\uBD09\uC9C4|\uBBFC\uC131|\uC900\uC218|\uC900\uC6B0|\uC815\uC6B0|\uC2DC\uC6B0|\uC0C1\uD6C8|\uC2B9\uC900|\uC885\uD638)/i;
-    let koreanVoices=[];
-    let maleVoices=[];
+    // Jinho 기본: 실제 브라우저 음성 목록에서 이름으로 찾고 수동 선택은 보존합니다.
+    const isJinho = v => /(?:^|[^a-z])jinho(?:$|[^a-z])|진호/i.test(String(v?.name||''));
+    let koreanVoices=[], jinhoVoice=null, manualVoice=null;
     function refreshVoices() {
-      const selected=voiceSelect.value;
-      const oldVoice=selected!==''?koreanVoices[Number(selected)]:null;
-      koreanVoices=synth.getVoices().filter(x=>/^ko(?:[-_]|$)/i.test(x.lang));
-      maleVoices=koreanVoices.filter(x=>maleVoiceName.test(x.name));
-      // 확인된 남성 음성부터 표시하되, 사용자가 다른 목소리를 직접 고를 수도 있습니다.
-      koreanVoices.sort((a,b)=>Number(maleVoiceName.test(b.name))-Number(maleVoiceName.test(a.name)));
-      voiceSelect.innerHTML='<option value="">한국어 남성 자동</option>';
-      koreanVoices.forEach((voice,i)=>{
-        const o=document.createElement('option');o.value=String(i);
-        o.textContent=(maleVoiceName.test(voice.name)?'남성 · ':'')+voice.name;
-        voiceSelect.appendChild(o);
-      });
-      if(oldVoice){
-        const n=koreanVoices.findIndex(x=>x.voiceURI===oldVoice.voiceURI&&x.name===oldVoice.name);
-        voiceSelect.value=n>=0?String(n):'';
-      }
-      if(!maleVoices.length){
-        status.textContent='이 기기에서 확인되는 한국어 남성 음성이 없습니다. 남성 음성을 추가하거나 목소리 목록에서 직접 선택해 주세요.';
-      } else if(voiceSelect.value===''){
-        status.textContent='남성 음성 자동 선택: '+maleVoices[0].name;
-      }
+      koreanVoices=synth.getVoices().filter(v=>/^ko(?:[-_]|$)/i.test(v.lang||'')||isJinho(v));
+      koreanVoices.sort((a,b)=>Number(isJinho(b))-Number(isJinho(a)));
+      jinhoVoice=koreanVoices.find(isJinho)||null;
+      voiceSelect.innerHTML='<option value="">Jinho 기본</option>';
+      koreanVoices.forEach((v,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=v.name;voiceSelect.appendChild(o);});
+      const ix=manualVoice?koreanVoices.findIndex(v=>v.voiceURI===manualVoice.voiceURI&&v.name===manualVoice.name):koreanVoices.indexOf(jinhoVoice);
+      voiceSelect.value=ix>=0?String(ix):'';
+      if(!speaking)status.textContent=ix>=0?'선택 음성: '+koreanVoices[ix].name:'Jinho 음성이 제공되지 않습니다. 기기 설정을 확인하거나 목록에서 다른 한국어 음성을 직접 선택해 주세요.';
     }
-    refreshVoices();
-    if (synth.addEventListener) synth.addEventListener('voiceschanged',refreshVoices);
-    const headings=Array.from(manuscript.querySelectorAll('h3'));
+    voiceSelect.addEventListener('change',()=>{manualVoice=voiceSelect.value===''?null:koreanVoices[Number(voiceSelect.value)]||null;refreshVoices();});
+    if(synth.addEventListener)synth.addEventListener('voiceschanged',refreshVoices);
+    const headings=Array.from(manuscript.querySelectorAll('h3,h4'));
     headings.forEach((h,i)=>{
-      const b=document.createElement('button');
-      b.type='button';b.className='sermon09-section-play';
-      b.textContent='이 부분 듣기';
-      b.setAttribute('aria-label',h.textContent+' 낭독');
-      h.insertAdjacentElement('afterend',b);
-      b.addEventListener('click',()=>start(i));
+      const b=document.createElement('button');b.type='button';b.className='sermon09-section-play';
+      b.textContent=h.tagName==='H3'?'이 대지 듣기':'이 부분 듣기';b.setAttribute('aria-label',h.textContent+' 낭독');
+      h.insertAdjacentElement('afterend',b);b.addEventListener('click',()=>start(i));
     });
-    function snapshot() {
-      const result=[];let current=null;
-      manuscript.querySelectorAll('h3,p').forEach(el=>{
-        if (el.closest('.sermon09-tts')) return;
-        if (el.tagName==='H3') {current={header:el,texts:[el.textContent.trim()]};result.push(current);}
-        else if (current) {const t=el.textContent.replace(/\s+/g,' ').trim();if(t)current.texts.push(t);}
-      });
+    // 전체 원고는 모든 소제목과 단락을 DOM 순서대로 낭독합니다.
+    // H3 선택 시 다음 H3 전까지, H4 선택 시 다음 제목 전까지 읽습니다.
+    function snapshot(sectionIndex) {
+      const result=[];let current=null,include=sectionIndex<0;
+      const target=headings[sectionIndex];
+      for(const el of manuscript.querySelectorAll('h3,h4,p,blockquote')){
+        if(el.closest('.sermon09-tts') || (el.tagName==='P'&&el.closest('blockquote')))continue;
+        if(/^H[34]$/.test(el.tagName)){
+          if(target){if(el===target)include=true;else if(include&&(target.tagName==='H4'||el.tagName==='H3'))break;}
+          current=el;
+        }
+        if(include&&current){const t=el.textContent.replace(/\s+/g,' ').trim();if(t)result.push({header:current,text:t});}
+      }
       return result;
     }
     function chunks(s) {
@@ -220,40 +208,33 @@
       sentences.forEach(t=>{while(t.length>140){let at=t.lastIndexOf(' ',140);if(at<65)at=140;parts.push(t.slice(0,at));t=t.slice(at).trim();}if(t)parts.push(t);});
       return parts;
     }
-    let seq=0,queue=[],pos=0,active=-1,paused=false,speaking=false;
+    let seq=0,queue=[],pos=0,active=-1,paused=false,speaking=false,currentUtterance=null;
+    refreshVoices();
     function repaint() {
       pauseBtn.disabled=!speaking;stopBtn.disabled=!speaking;
       pauseBtn.textContent=paused?'이어서 듣기':'일시정지';
       headings.forEach(h=>h.classList.remove('sermon09-reading-heading'));
       if(speaking && queue[pos]?.header)queue[pos].header.classList.add('sermon09-reading-heading');
     }
-    function endPlayback() {seq++;synth.cancel();queue=[];pos=0;speaking=false;paused=false;status.textContent='낭독이 종료되었습니다.';repaint();}
+    function endPlayback() {seq++;currentUtterance=null;speaking=false;paused=false;synth.cancel();queue=[];pos=0;status.textContent='낭독이 종료되었습니다.';repaint();}
     function playNext(generation) {
       if(generation!==seq||!speaking||paused)return;
       if(pos>=queue.length){endPlayback();return;}
       const item=queue[pos];
       const utterance=new SpeechSynthesisUtterance(item.text);
       utterance.lang='ko-KR';utterance.rate=Number(speed.value);
-      // 자동 모드에서는 실제로 알려진 남성 한국어 음성만 사용합니다.
-      // 음성 선택을 바꾼 경우에는 사용자의 직접 선택이 우선합니다.
-      const v=voiceSelect.value===''?maleVoices[0]:koreanVoices[Number(voiceSelect.value)];
-      if(!v){
-        endPlayback();
-        status.textContent='한국어 남성 음성이 없습니다. 기기의 한국어 남성 TTS 음성을 설치하거나 목록에서 목소리를 선택해 주세요.';
-        return;
-      }
-      utterance.voice=v;
-      utterance.onend=()=>{if(generation!==seq)return;pos++;playNext(generation);};
-      utterance.onerror=event=>{if(generation!==seq)return; if(event.error==='interrupted'||event.error==='canceled')return;pos++;playNext(generation);};
+      const v=voiceSelect.value===''?jinhoVoice:koreanVoices[Number(voiceSelect.value)];
+      if(!v){endPlayback();status.textContent='Jinho 음성이 없습니다. 기기에서 Jinho를 추가하거나 다른 한국어 음성을 직접 선택해 주세요.';return;}
+      utterance.voice=v;currentUtterance=utterance;
+      utterance.onend=()=>{if(generation!==seq||currentUtterance!==utterance)return;currentUtterance=null;pos++;if(!paused)playNext(generation);};
+      utterance.onerror=event=>{if(generation!==seq||currentUtterance!==utterance)return;endPlayback();status.textContent='낭독 오류: '+event.error+' · 음성을 확인하고 다시 시작해 주세요.';};
       status.textContent=(active<0?'전체 원고':'선택한 부분')+' 낭독 중 · '+(pos+1)+' / '+queue.length;
       repaint();
-      synth.speak(utterance);
+      try{synth.speak(utterance);}catch(e){endPlayback();status.textContent="이 브라우저에서 낭독을 시작하지 못했습니다.";}
     }
     function start(sectionIndex) {
-      synth.cancel();if(synth.paused)synth.resume();seq++;paused=false;active=sectionIndex;
-      const sections=snapshot();
-      const selected=sectionIndex<0?sections:[sections[sectionIndex]].filter(Boolean);
-      queue=selected.flatMap(part=>part.texts.flatMap(t=>chunks(t).map(text=>({text,header:part.header}))));
+      seq++;currentUtterance=null;speaking=false;synth.cancel();if(synth.paused)synth.resume();paused=false;active=sectionIndex;refreshVoices();
+      queue=snapshot(sectionIndex).flatMap(part=>chunks(part.text).map(text=>({text,header:part.header})));
       pos=0;speaking=queue.length>0;
       if(!speaking){status.textContent='낭독할 원고가 없습니다.';return;}
       playNext(seq);
@@ -263,9 +244,10 @@
     pauseBtn.addEventListener('click',()=>{
       if(!speaking)return;
       if(!paused){synth.pause();paused=true;status.textContent='낭독을 일시정지했습니다.';}
-      else{synth.resume();paused=false;status.textContent='낭독을 이어갑니다.';}
+      else{paused=false;synth.resume();status.textContent='낭독을 이어갑니다.';if(!currentUtterance)playNext(seq);}
       repaint();
     });
+    ['sermonReadToggle','sermonReadClose'].forEach(id=>document.getElementById(id)?.addEventListener('click',()=>{if(manuscript.hidden&&speaking)endPlayback();}));
     window.addEventListener('pagehide',()=>{if(speaking)endPlayback();});
     repaint();
   }
