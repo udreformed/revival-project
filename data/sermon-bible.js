@@ -152,3 +152,64 @@ else initLabels();
    document.head.appendChild(script);
  }
 })();
+
+/* 2026-12-13: 제1~9회 설교 해설영상 재생목록 및 공유 버튼.
+ * 기존 제9회 카카오톡 공유·낭독 기능은 변경하지 않습니다.
+ * 다른 회차와 홈 화면에는 적용하지 않습니다.
+ */
+(function(){'use strict';
+ const order=Number(new URLSearchParams(location.search).get('sermon')||1);
+ if(!Number.isInteger(order)||order<1||order>9)return;
+ const playlist='https://www.youtube.com/playlist?list=PLZkM3cqNvDyU';
+ function init(){
+  const root=document.getElementById('sermonDocument');
+  if(!root)return;
+  if(root.dataset.sermonVideoButtons==='1')return;
+  root.dataset.sermonVideoButtons='1';
+  const css=document.createElement('style');
+  css.textContent=`
+   #sermonDocument .sermon-video-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 2px}
+   #sermonDocument .sermon-video-toolbar button,#sermonDocument .sermon-video-link{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:8px 11px;border:1px solid #96b9aa;border-radius:8px;background:#fff;color:#1d5949;font:700 14px/1.5 system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+   #sermonDocument .sermon-video-toolbar button:hover,#sermonDocument .sermon-video-link:hover{background:#e8f5ee}
+   #sermonDocument .sermon-video-link:focus-visible,#sermonDocument .sermon-video-toolbar button:focus-visible{outline:2px solid #b7ebd6;outline-offset:3px}
+   #sermonDocument .sermon-video-copy-status{font-size:13px;color:inherit;flex-basis:100%}
+   #sermonDocument .sermon-video-copy-status:empty{display:none}
+  `;
+  document.head.appendChild(css);
+  async function copyShare(status){
+   const url=new URL('sermon-detail.html',location.href);url.searchParams.set('sermon',String(order));
+   try{
+    if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(url.href);
+    else{
+     const field=document.createElement('textarea');field.value=url.href;field.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(field);field.select();
+     let copied=false;try{copied=document.execCommand('copy');}finally{field.remove();}
+     if(!copied)throw new Error('copy failed');
+    }
+    status.textContent='링크를 복사했습니다. 카카오톡에 붙여넣으시면 됩니다.';
+   }catch(e){status.textContent='자동 복사가 제한됩니다. 주소창의 링크를 복사해 주세요.';}
+  }
+  function ensure(){
+   const header=root.querySelector('.document-header');
+   if(!header||!header.querySelector('.sermon-header-status'))return;
+   const native=Array.from(header.querySelectorAll('button,a')).find(el=>!el.closest('.sermon-video-toolbar')&&el.id!=='sermonExplanationVideo'&&(/카카오톡\s*공유|링크\s*복사/.test(el.textContent)||el.id==='sermon09Copy'));
+   let toolbar=header.querySelector('.sermon-video-toolbar');
+   let link=header.querySelector('#sermonExplanationVideo');
+   if(!link){link=document.createElement('a');link.id='sermonExplanationVideo';link.className='sermon-video-link';link.textContent='해설영상보기';link.href=playlist;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label','해설영상보기 (유튜브 재생목록, 새 탭)');}
+   if(native){
+    if(native.nextElementSibling!==link)native.insertAdjacentElement('afterend',link);
+    if(toolbar)toolbar.remove();
+   }else{
+    if(!toolbar){
+     toolbar=document.createElement('div');toolbar.className='sermon-video-toolbar';
+     const share=document.createElement('button');share.type='button';share.textContent='제'+order+'회 링크 복사 · 카카오톡 공유';
+     const status=document.createElement('span');status.className='sermon-video-copy-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+     share.addEventListener('click',()=>copyShare(status));toolbar.append(share,link,status);header.appendChild(toolbar);
+    }else if(link.parentElement!==toolbar){toolbar.insertBefore(link,toolbar.querySelector('.sermon-video-copy-status'));}
+   }
+  }
+  ensure();
+  const observer=new MutationObserver(ensure);observer.observe(root,{childList:true,subtree:true});
+  window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
