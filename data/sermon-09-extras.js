@@ -181,22 +181,22 @@
     }
     voiceSelect.addEventListener('change',()=>{manualVoice=voiceSelect.value===''?null:koreanVoices[Number(voiceSelect.value)]||null;refreshVoices();});
     if(synth.addEventListener)synth.addEventListener('voiceschanged',refreshVoices);
-    const headings=Array.from(manuscript.querySelectorAll('h3,h4'));
+    const headings=Array.from(manuscript.querySelectorAll('h3'));
     headings.forEach((h,i)=>{
       const b=document.createElement('button');b.type='button';b.className='sermon09-section-play';
-      b.textContent=h.tagName==='H3'?'이 대지 듣기':'이 부분 듣기';b.setAttribute('aria-label',h.textContent+' 낭독');
+      b.textContent='이 대지 듣기';b.setAttribute('aria-label',h.textContent+' 낭독');
       h.insertAdjacentElement('afterend',b);b.addEventListener('click',()=>start(i));
     });
     // 전체 원고는 모든 소제목과 단락을 DOM 순서대로 낭독합니다.
-    // H3 선택 시 다음 H3 전까지, H4 선택 시 다음 제목 전까지 읽습니다.
+    // 대지(H3) 선택 시 다음 대지 전까지 모든 소제목과 단락을 읽습니다.
     function snapshot(sectionIndex) {
       const result=[];let current=null,include=sectionIndex<0;
       const target=headings[sectionIndex];
       for(const el of manuscript.querySelectorAll('h3,h4,p,blockquote')){
         if(el.closest('.sermon09-tts') || (el.tagName==='P'&&el.closest('blockquote')))continue;
         if(/^H[34]$/.test(el.tagName)){
-          if(target){if(el===target)include=true;else if(include&&(target.tagName==='H4'||el.tagName==='H3'))break;}
-          current=el;
+          if(target){if(el===target)include=true;else if(include&&el.tagName==='H3')break;}
+          if(el.tagName==='H3')current=el;
         }
         if(include&&current){const t=el.textContent.replace(/\s+/g,' ').trim();if(t)result.push({header:current,text:t});}
       }
