@@ -1,3 +1,4 @@
+import {readGospel} from './api/gospel-devotional.js';
 /**
  * Cloudflare Pages Function — 날짜별 복음묵상 카카오톡 공유 페이지.
  * Route: /gospel-share?date=10-20
@@ -10,13 +11,18 @@ function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-export function onRequest({ request }) {
+export async function onRequest(ctx) {
+  const {request}=ctx;
   const url = new URL(request.url);
   const date = url.searchParams.get('date') || '';
   if (!/^\d{2}-\d{2}$/.test(date) || !Object.prototype.hasOwnProperty.call(CARDS, date)) {
     return new Response('존재하지 않는 묵상 날짜입니다.', {status:404, headers:{'content-type':'text/plain; charset=utf-8'}});
   }
-  const [entryTitle, description] = CARDS[date];
+  let [entryTitle, description] = CARDS[date];
+  try {
+    const shared=await readGospel(ctx,'ko',date);
+    if(shared){entryTitle=shared.title;description=shared.body[0].slice(0,175);}
+  } catch {/* Retain the existing share-card fallback. */}
   const [month, day] = date.split('-').map(Number);
   const fullTitle = `${month}월 ${day}일 · ${entryTitle} | 복음묵상`;
   const finalUrl = `${url.origin}/daily-gospel-meditation.html#day-${month}-${day}`;
