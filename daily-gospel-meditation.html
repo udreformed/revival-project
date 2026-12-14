@@ -162,6 +162,30 @@ function show(m,d,changeHash){
 }
 function fromHash(){const m=location.hash.match(/^#day-(\d{1,2})-(\d{1,2})$/);return m?{m:Number(m[1]),d:Number(m[2])}:null}
 const initial=fromHash()||today;show(initial.m,initial.d,false);
+const readCanonicalMeditation=async()=>{
+ try{
+  const r=await fetch('/data/gospel-canonical-v1/ko.json',{credentials:'omit',cache:'no-cache',signal:AbortSignal.timeout(5000)});
+  if(!r.ok)return;
+  const data=await r.json();
+  if(data.schema!==1||data.language!=='ko'||!data.days)return;
+  let any=false,currentChanged=false;
+  for(const [month,list] of Object.entries(entries))for(const day of Object.keys(list)){
+   const current=data.days[month.padStart(2,'0')+'-'+day.padStart(2,'0')];
+   if(!current||typeof current.title!=='string'||!current.title||
+      ![current.body,current.prayer].every(a=>Array.isArray(a)&&a.length&&a.every(x=>typeof x==='string')))continue;
+   if(JSON.stringify(list[day])===JSON.stringify(current))continue;
+   list[day]=current;any=true;
+   if(selected.m===Number(month)&&selected.d===Number(day))currentChanged=true;
+  }
+  if(currentChanged){
+   const record=entries[String(selected.m)][String(selected.d)];
+   title.textContent=record.title;clear(body);clear(prayer);addParagraphs(body,record.body);addParagraphs(prayer,record.prayer);
+  }
+  if(any)renderMonths();
+ }catch{/* Embedded last-known-good snapshot remains readable. */}
+};
+readCanonicalMeditation();
+
 document.getElementById('goToday').addEventListener('click',()=>{const t=today.m===2&&today.d===29&&!has(2,29)?{m:2,d:28}:today;show(t.m,t.d,true);scrollToDaily()});
 for(const [id,delta] of [['prevDay',-1],['nextDay',1]])document.getElementById(id).addEventListener('click',()=>{const i=position(selected.m,selected.d)+delta;if(i>=0&&i<all.length){const t=all[i];show(t.m,t.d,true)}});
 window.addEventListener('hashchange',()=>{const t=fromHash();if(t)show(t.m,t.d,false)});
