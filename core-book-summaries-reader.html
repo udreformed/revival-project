@@ -7,7 +7,7 @@
  try{
  const response=await fetch('core-book-summaries.html',{cache:'no-cache'});if(!response.ok)throw Error('내용을 불러오지 못했습니다.');
  const doc=new DOMParser().parseFromString(await response.text(),'text/html');
- // Preserve all original substantive summaries and 205 topics; only strip internal validation records.
+ // Preserve all original substantive summaries and the chapter supplements; only strip internal validation records.
  for(const el of doc.querySelectorAll('details.scope,p.site-note'))el.remove();
  const info=doc.querySelector('.hero p.desc');if(info)info.textContent='각 책 전체를 일괄적으로 압축한 자료가 아니라, 하나님의 성품 시리즈 설교와 관련된 주요 신학 논증을 선별하여 소개합니다. 하나님의 존재와 속성, 삼위일체, 그리스도와 성령의 사역을 이해하는 데 도움을 주는 글입니다.';
  for(const el of doc.querySelectorAll('p')){
@@ -42,7 +42,7 @@
  host.replaceWith(target);
  const cards=[...document.querySelectorAll('.card')],q=document.getElementById('book-search'),count=document.getElementById('result-count');
  if(q&&count)q.addEventListener('input',()=>{let n=0;const v=q.value.trim().toLowerCase();for(const c of cards){const ok=!v||(c.dataset.search||'').includes(v);c.hidden=!ok;if(ok)n++;}count.textContent='검색 결과 '+n+'권';});
- function hashBook(){const id=location.hash.slice(1);if(/^book-\d{2}$/.test(id)){const el=document.getElementById(id);if(el){el.open=true;setTimeout(()=>el.scrollIntoView({block:'start',behavior:'smooth'}),25);}}}
+ function hashBook(){const id=location.hash.slice(1);if(!/^(?:book-\d{2}|book-12-(?:i|ii)-\d{2})$/.test(id))return;const target=document.getElementById(id);if(!target)return;const book=target.closest('details.book');if(book)book.open=true;if(target.tagName==='DETAILS')target.open=true;requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));}
  for(const card of cards)card.addEventListener('click',()=>{const id=card.getAttribute('href').replace('#','');const b=document.getElementById(id);if(b)b.open=true;});
  for(const btn of document.querySelectorAll('.topic-toggle'))btn.addEventListener('click',()=>{const parent=document.getElementById(btn.dataset.target);if(!parent)return;const list=[...parent.querySelectorAll('.topic')];const show=list.some(t=>!t.open);for(const t of list)t.open=show;btn.textContent=show?'모두 접기':'모두 펼치기';});
  window.addEventListener('hashchange',hashBook);hashBook();
