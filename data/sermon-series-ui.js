@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-const all=(window.SERMON_SERIES_DATA?.sermons||[]).slice().sort((a,b)=>a.order-b.order);
+const all=[window.SERMON_SERIES_INTRO,...(window.SERMON_SERIES_DATA?.sermons||[])].filter(Boolean).sort((a,b)=>a.order-b.order);
 const card=document.getElementById('sermonSingleCard');
 const board=document.getElementById('sermonBoard');
 if(!card||!board||all.length===0)return;
