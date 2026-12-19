@@ -47,28 +47,72 @@ const research=window.SERMON_RESEARCH_SOURCES?.[String(sermon.order)]||null;
 const commentaryCards=(research?.commentaries||[]).map(x=>`<div class="reference-book sermon-research-entry"><strong>${safe(x.author)} — <i>${safe(x.title)}</i></strong><small>${safe(x.series)}</small><p>${safe(x.note)}</p></div>`).join('');
 const systematicCards=(research?.systematics||[]).map(x=>`<a class="reference-book sermon-research-entry" href="${safe(x.url)}" target="_blank" rel="noopener noreferrer"><strong>${safe(x.author)} — <i>${safe(x.title)}</i></strong><p>${safe(String(x.note||'').replace(/\s*[—–-]\s*Theo10 도서별 연구 요약\s*$/,'').trim())}</p><span class="reference-book-link">Theo10 연구 요약 읽기</span></a>`).join('');
 const researchSections=research?`<section class="section sermon-research-section"><h2>주해 참고 주석</h2><div class="sermon-reference-grid">${commentaryCards}</div><h2 class="sermon-research-theo-heading">조직신학 연구 참고 · Theo10</h2><div class="sermon-reference-grid">${systematicCards}</div></section>`:'';
-const audioBlock=sermon.audio?`<section class="section" id="sermonNarration"><h2>설교 음성 낭독</h2><audio id="incarnationAudio" controls preload="metadata" src="${safe(sermon.audio.src)}" style="width:100%" aria-label="성육신하신 하나님의 영광 낭독"></audio><p class="sermon-research-note">최종 원고 전체 · 한국어 낭독</p><div class="ref-items"><button class="ref-button" type="button" id="incarnationFullAudio">전체 듣기</button>${sermon.audio.chapters.map((x,i)=>`<button class="ref-button" type="button" data-audio-chapter="${i}">${safe(x.label)}</button>`).join('')}</div><p><a href="${safe(sermon.audio.src)}" download>낭독 MP3 내려받기</a></p></section>`:'';
 root.innerHTML=`<header class="document-header"><small>${special?safe(sermon.specialEdition):'SERMON '+String(sermon.order).padStart(2,'0')} · ${safe(sermon.topic)}</small>${sermon.draft===true?'<div class="sermon-draft-banner" role="status">초안 · 검토 및 확정 전</div>':''}<h1>${safe(sermon.title)}</h1>${sermon.question?`<p class="sermon-detail-question">${safe(sermon.question)}</p>`:''}<p class="sermon-header-status">${sermon.draft===true?'초안 · 주해 및 주석 검토 전 · 강단용 아웃라인과 단락형 원고 임시 제공':sermon.manuscriptFinalized?'설교 원고 확정 · 강단용 상세 아웃라인 제공':'설교원고 준비중'}</p></header><div class="document-body">
 
 <section class="section"><h2>주제문</h2><p>${safe(sermon.mainStatement||'')}</p></section>
-<section class="section"><h2>성경본문 · ${special?'개역개정':'개역한글'}</h2><div class="scripture-passage" id="mainVerses"></div><button class="scripture-more-button" id="mainVersesToggle" type="button" aria-controls="mainVerses" aria-expanded="false" hidden>더 보기</button></section>
+<section class="section"><h2>성경본문 · ${special?'개역개정 4판':'개역한글'}</h2><div class="scripture-passage" id="mainVerses"></div><button class="scripture-more-button" id="mainVersesToggle" type="button" aria-controls="mainVerses" aria-expanded="false" hidden>더 보기</button></section>
 <section class="section"><h2>${sermon.manuscriptFinalized||sermon.draft===true?'보조 성경구절':'보조·후보 성경구절'}</h2><div class="ref-items">${refItems||'<p>기록된 보조·후보 구절이 없습니다.</p>'}</div></section>
 <section class="section"><h2>주제단락</h2><p>${safe(sermon.themeParagraph||'')}</p></section>
 <section class="section"><h2>설교 흐름</h2><div class="sermon-flow">${outline||'<p>준비 중입니다.</p>'}</div></section>
 ${detailedOutline}
-${audioBlock}
 ${manuscript}
 <section class="section sermon-reference-books-section"><h2>관련 참고 도서</h2>${refBooks?`<div class="sermon-reference-grid">${refBooks}</div>`:'<p>자료 확인 중입니다.</p>'}</section>
 ${researchSections}
 ${sermon.researchNotesHtml||''}
 </div>`;
-if(special){const player=document.getElementById('incarnationAudio');if(player){
- const full=document.getElementById('incarnationFullAudio'), buttons=[full,...root.querySelectorAll('[data-audio-chapter]')];
- function playFile(src,selected){if(player.getAttribute('src')!==src)player.src=src;buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===selected)));player.play().catch(()=>{});}
- buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===full)));
- full.addEventListener('click',()=>playFile(sermon.audio.src,full));
- buttons.slice(1).forEach(btn=>btn.addEventListener('click',()=>{const i=Number(btn.dataset.audioChapter);if(sermon.audio.chapters[i])playFile(sermon.audio.src.replace(/\.mp3$/, '-'+i+'.mp3'),btn);}));
-}}
+if(special&&sermon.audio){
+ const reading=document.getElementById('sermonFullText');
+ const panel=document.createElement('section');
+ panel.id='sermonNarration';
+ panel.className='sermon-narration';
+ panel.setAttribute('aria-labelledby','sermonNarrationHeading');
+ panel.innerHTML=`<h3 id="sermonNarrationHeading">설교 원고 음성 듣기</h3>
+ <div class="sermon-narration-controls"><button type="button" data-play-full>전체 듣기</button><button type="button" data-pause disabled>일시정지</button><button type="button" data-stop disabled>정지</button>
+ <label>속도 <select aria-label="낭독 속도"><option value="0.8">0.8배</option><option value="0.9">0.9배</option><option value="1" selected>1.0배</option><option value="1.1">1.1배</option><option value="1.2">1.2배</option></select></label></div>
+ <audio id="incarnationAudio" controls preload="none" src="${safe(sermon.audio.src)}" aria-label="설교 원고 낭독"></audio>
+ <p class="sermon-narration-status" role="status">전체 또는 각 대지를 선택해 들을 수 있습니다.</p>`;
+ const headings=[...reading.querySelectorAll('h3')];
+ reading.prepend(panel);
+ const player=panel.querySelector('audio'), full=panel.querySelector('[data-play-full]'), pause=panel.querySelector('[data-pause]'), stop=panel.querySelector('[data-stop]'), rate=panel.querySelector('select'), status=panel.querySelector('[role=status]');
+ let current=-1;
+ function describe(){return current<0?'원고 전체':sermon.audio.chapters[current].label;}
+ function paint(){
+  const active=!player.paused&&!player.ended;
+  full.classList.toggle('is-playing',active&&current<0);
+  pause.disabled=player.currentTime===0&&!active||player.ended;
+  stop.disabled=pause.disabled;
+  pause.textContent=player.paused&&!pause.disabled?'이어서 듣기':'일시정지';
+  headings.forEach((h,i)=>h.nextElementSibling.classList.toggle('is-playing',active&&current===i));
+ }
+ function play(){player.playbackRate=Number(rate.value);player.play().catch(e=>{if(e.name!=='AbortError')status.textContent='재생하지 못했습니다. 한 번 더 눌러 주세요.';});}
+ function start(i){
+  current=i;
+  const src=i<0?sermon.audio.src:sermon.audio.src.replace(/\.mp3$/,'-'+i+'.mp3');
+  if(player.getAttribute('src')!==src)player.src=src;
+  else if(player.currentTime||player.ended)player.load();
+  play();
+ }
+ function halt(){
+  player.pause();
+  player.load();
+  paint();
+ }
+ headings.forEach((heading,i)=>{
+  const btn=document.createElement('button');
+  btn.type='button';btn.className='sermon-narration-part';
+  btn.textContent=i===0?'도입 듣기':i===headings.length-1?'결론 듣기':'이 대지 듣기';
+  btn.setAttribute('aria-label',heading.textContent+' 듣기');
+  heading.after(btn);btn.addEventListener('click',()=>start(i));
+ });
+ rate.addEventListener('change',()=>{player.playbackRate=Number(rate.value);});
+ full.addEventListener('click',()=>start(-1));
+ pause.addEventListener('click',()=>player.paused?play():player.pause());
+ stop.addEventListener('click',()=>{halt();status.textContent='낭독을 정지했습니다.';});
+ player.addEventListener('playing',()=>{status.textContent=describe()+' · 낭독 중';paint();});
+ player.addEventListener('pause',()=>{if(player.currentTime&&!player.ended)status.textContent=describe()+' · 일시정지';paint();});
+ player.addEventListener('ended',()=>{status.textContent=describe()+' · 낭독 완료';paint();});
+ new MutationObserver(()=>{if(reading.hidden){halt();status.textContent='전체 또는 각 대지를 선택해 들을 수 있습니다.';}}).observe(reading,{attributes:true,attributeFilter:['hidden']});
+}
 // 강단용 상세 아웃라인 내 실제 성경 장·절 표기는 그대로 보존하며
 // 보조 성경구절과 동일한 미리보기 동작을 제공합니다 (마우스/키보드/터치).
 // 장절이 없는 본문 설명이나 자연어 구절 표현은 임의로 링크하지 않습니다.
@@ -231,9 +275,8 @@ const i=all.findIndex(x=>x.order===sermon.order),prev=all[(i+all.length-1)%all.l
 nav.innerHTML=special?'<a href="/#sermon">← 하나님의 성품 시리즈 설교</a>':`<a href="sermon-detail.html?sermon=${prev.order}">← 이전 설교<br><small>${safe(prev.title)}</small></a><a href="sermon-detail.html?sermon=${next.order}">다음 설교 →<br><small>${safe(next.title)}</small></a>`;
 // Continue from the current sermon to the end and then wrap to sermon 1.
 // The current sermon itself is excluded, yielding exactly 49 other entries.
-if(special){following.hidden=true;return;}
-const followingSermons=Array.from({length:all.length-1},(_,offset)=>all[(i+offset+1)%all.length]);
-following.innerHTML=`<h2>하나님의 성품 시리즈 설교 목록 <small>다음 순서부터 ${followingSermons.length}편</small></h2><ol class="sermon-following-grid">${followingSermons.map(s=>
+const followingSermons=special?all.filter(x=>x.order>=1&&x.order<=50):Array.from({length:all.length-1},(_,offset)=>all[(i+offset+1)%all.length]);
+following.innerHTML=`<h2>하나님의 성품 시리즈 설교 목록 <small>${special?'정규 설교 ':'다음 순서부터 '}${followingSermons.length}편</small></h2><ol class="sermon-following-grid">${followingSermons.map(s=>
   `<li><a href="sermon-detail.html?sermon=${encodeURIComponent(s.order)}"><span class="sermon-following-number">${String(s.order).padStart(2,'0')}회</span><span class="sermon-following-title">${safe(s.title)}</span><span class="sermon-following-topic">${safe(s.topic||'')}</span></a></li>`
 ).join('')}</ol>`;
 })();
