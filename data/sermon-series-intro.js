@@ -1,4 +1,4 @@
-/* 하나님의 성품 시리즈의 번호 없는 서론 */
+/* 하나님의 성품 시리즈의 0번 서론 */
 window.SERMON_SERIES_INTRO={
   "order": 0,
   "sermonId": "SERIES-INTRO",

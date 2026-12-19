@@ -45,11 +45,13 @@ const refBooks=(sermon.references||[]).map(x=>{
   const existing=/^book(0[1-9]|1[0-5])$/.exec(x.id||'');
   const life=/^life(0[1-9]|10)$/.exec(x.id||'');
   // 신규 10권도 기존 15권과 같은 카드 서식으로 제공합니다.
-  const href=existing?`core-book-summaries-reader.html#book-${existing[1]}`
-             :life?`life-revival-book-summaries.html#book-${life[1]}`:null;
+  const external=typeof x.url==='string'&&x.url.startsWith('https://')?x.url:null;
+  const href=external||(existing?`core-book-summaries-reader.html#book-${existing[1]}`
+             :life?`life-revival-book-summaries.html#book-${life[1]}`:null);
   const bookTitle=`<strong>${safe(x.author)} — ${safe(x.title)}</strong>`;
   const category=`<small>${safe(x.category||'')}</small>`;
-  return href?`<a class="reference-book" href="${href}" aria-label="${safe(x.title)} 도서요약보기">${bookTitle}<span class="reference-book-meta">${category}<span class="reference-book-link">도서요약보기</span></span></a>`
+  const label=external?(x.linkLabel||'자료 보기'):'도서요약보기';
+  return href?`<a class="reference-book" href="${safe(href)}" aria-label="${safe(x.title+(external?' 관련 자료':' 도서요약보기'))}">${bookTitle}<span class="reference-book-meta">${category}<span class="reference-book-link">${safe(label)}</span></span></a>`
              :`<div class="reference-book">${bookTitle}${category}</div>`;
 }).join('');
 const research=window.SERMON_RESEARCH_SOURCES?.[String(sermon.order)]||null;
