@@ -17,7 +17,7 @@ function render(){
 
  card.innerHTML='<div class="sermon-card-left">'
    +'<span class="sermon-single-number">SERMON '+String(s.order).padStart(2,'0')+'</span>'
-   +(final?'<span class="sermon-final-badge">[원고확정]</span>':s.draft===true?'<span class="sermon-draft-badge">초안 · 검토 전</span>':'')
+   +(final?'<span class="sermon-final-badge">원고확정</span>':s.draft===true?'<span class="sermon-draft-badge">초안 · 검토 전</span>':'')
    +'<h3>'+safe(s.title)+'</h3>'
    +'<span class="sermon-card-open" aria-hidden="true">'+(final?'원고보기':'설교 개요 보기')+'</span>'
    +'</div><div class="sermon-card-right">'
