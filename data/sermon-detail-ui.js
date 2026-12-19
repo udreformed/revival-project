@@ -282,10 +282,9 @@ window.addEventListener('resize',()=>positionPopover(activeTrigger));
 window.addEventListener('scroll',()=>positionPopover(activeTrigger),{passive:true});
 const i=all.findIndex(x=>x.order===sermon.order),prev=all[(i+all.length-1)%all.length],next=all[(i+1)%all.length];
 nav.innerHTML=intro?'<a href="/#sermon">← 하나님의 성품 시리즈 설교</a><a href="sermon-detail.html?sermon=1">1번 설교 →</a>':`<a href="sermon-detail.html?sermon=${prev.order}">← 이전 설교<br><small>${safe(prev.title)}</small></a><a href="sermon-detail.html?sermon=${next.order}">다음 설교 →<br><small>${safe(next.title)}</small></a>`;
-// Continue from the current sermon to the end and then wrap to sermon 1.
-// The current sermon itself is excluded, yielding exactly 49 other entries.
-const followingSermons=Array.from({length:all.length-1},(_,offset)=>all[(i+offset+1)%all.length]);
-following.innerHTML=`<h2>하나님의 성품 시리즈 설교 목록 <small>${intro?'정규 설교 ':'다음 순서부터 '}${followingSermons.length}편</small></h2><ol class="sermon-following-grid">${followingSermons.map(s=>
-  `<li><a href="sermon-detail.html?sermon=${encodeURIComponent(s.order)}"><span class="sermon-following-number">${String(s.order).padStart(2,'0')}회</span><span class="sermon-following-title">${safe(s.title)}</span><span class="sermon-following-topic">${safe(s.topic||'')}</span></a></li>`
-).join('')}</ol>`;
+// The table of contents always starts with the series introduction.
+following.innerHTML=`<h2>하나님의 성품 시리즈 설교 목차 <small>0번부터 51번까지</small></h2><ol class="sermon-following-grid" start="0">${all.map(s=>{
+  const selected=s.order===sermon.order;
+  return `<li><a href="sermon-detail.html?sermon=${encodeURIComponent(s.order)}"${selected?' aria-current="page"':''}><span class="sermon-following-number">${s.order===0?'0회':String(s.order).padStart(2,'0')+'회'}</span><span class="sermon-following-title">${safe(s.title)}</span><span class="sermon-following-topic">${safe(s.order===0?s.editionLabel:s.topic||'')}</span></a></li>`;
+}).join('')}</ol>`;
 })();
