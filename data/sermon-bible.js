@@ -153,18 +153,21 @@ else initLabels();
  }
 })();
 
-/* 2026-12-13: 제1~9회 설교 해설영상 재생목록 및 공유 버튼.
- * 기존 제9회 카카오톡 공유·낭독 기능은 변경하지 않습니다.
- * 다른 회차와 홈 화면에는 적용하지 않습니다.
+/* 원고 확정 설교의 공유 버튼과 회차별 해설영상.
+ * 영상의 공개 설명에서 해당 설교 역링크를 확인한 항목만 제공합니다.
  */
 (function(){'use strict';
- const order=Number(new URLSearchParams(location.search).get('sermon')||1);
- if(!Number.isInteger(order)||order<1||order>9)return;
- const playlist='https://www.youtube.com/playlist?list=PLZkM3cqNvDyU';
+ const videos=Object.freeze({
+  1:'RDpZyVdUgx8', 2:'XOS1eHrpEeo', 3:'lzOJsopNwgE',
+  4:'OWMCI3j24to', 5:'m80o0_xpaxY', 6:'vPFpRHGyX00',
+  7:'SREZBtsFiCg', 8:'f_pNvyl1tXQ', 9:'fhxeIcGIznM'
+ });
  function init(){
   const root=document.getElementById('sermonDocument');
-  if(!root)return;
+  if(!root||root.dataset.finalSermonOrder===undefined)return;
   if(root.dataset.sermonVideoButtons==='1')return;
+  const order=Number(root.dataset.finalSermonOrder);
+  const videoId=videos[order];
   root.dataset.sermonVideoButtons='1';
   const css=document.createElement('style');
   css.textContent=`
@@ -177,7 +180,7 @@ else initLabels();
   `;
   document.head.appendChild(css);
   async function copyShare(status){
-   const url=new URL('sermon-detail.html',location.href);url.searchParams.set('sermon',String(order));
+   const url=new URL('/sermon-detail',location.href);url.searchParams.set('sermon',String(order));
    try{
     if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(url.href);
     else{
@@ -194,17 +197,17 @@ else initLabels();
    const native=Array.from(header.querySelectorAll('button,a')).find(el=>!el.closest('.sermon-video-toolbar')&&el.id!=='sermonExplanationVideo'&&(/카카오톡\s*공유|링크\s*복사/.test(el.textContent)||el.id==='sermon09Copy'));
    let toolbar=header.querySelector('.sermon-video-toolbar');
    let link=header.querySelector('#sermonExplanationVideo');
-   if(!link){link=document.createElement('a');link.id='sermonExplanationVideo';link.className='sermon-video-link';link.textContent='해설영상보기';link.href=playlist;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label','해설영상보기 (유튜브 재생목록, 새 탭)');}
+   if(!link&&videoId){link=document.createElement('a');link.id='sermonExplanationVideo';link.className='sermon-video-link';link.textContent='해설영상보기';link.href='https://www.youtube.com/watch?v='+videoId;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label','해설영상보기 (유튜브, 새 탭)');}
    if(native){
-    if(native.nextElementSibling!==link)native.insertAdjacentElement('afterend',link);
+    if(link&&native.nextElementSibling!==link)native.insertAdjacentElement('afterend',link);
     if(toolbar)toolbar.remove();
    }else{
     if(!toolbar){
      toolbar=document.createElement('div');toolbar.className='sermon-video-toolbar';
-     const share=document.createElement('button');share.type='button';share.textContent='제'+order+'회 링크 복사 · 카카오톡 공유';
+     const share=document.createElement('button');share.type='button';share.textContent=order===0?'링크 복사 · 카카오톡 공유':'제'+order+'회 링크 복사 · 카카오톡 공유';
      const status=document.createElement('span');status.className='sermon-video-copy-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
-     share.addEventListener('click',()=>copyShare(status));toolbar.append(share,link,status);header.appendChild(toolbar);
-    }else if(link.parentElement!==toolbar){toolbar.insertBefore(link,toolbar.querySelector('.sermon-video-copy-status'));}
+     share.addEventListener('click',()=>copyShare(status));toolbar.appendChild(share);if(link)toolbar.appendChild(link);toolbar.appendChild(status);header.appendChild(toolbar);
+    }else if(link&&link.parentElement!==toolbar){toolbar.insertBefore(link,toolbar.querySelector('.sermon-video-copy-status'));}
    }
   }
   ensure();

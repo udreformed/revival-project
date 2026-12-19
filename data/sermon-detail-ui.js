@@ -12,6 +12,7 @@ const order=requested==='52'?10:requested==='intro'||requested==='0'?0:Number(re
 const intro=order===0;
 const sermon=all.find(s=>s.order===order)||all.find(s=>s.order===1);
 if(!sermon||!root||!nav||!following||!popover||!verses)return;
+if(sermon.manuscriptFinalized&&sermon.draft!==true)root.dataset.finalSermonOrder=String(sermon.order);
 const safe=K.safe;
 document.title=sermon.title+' | 하나님의 성품 시리즈 설교 | 부흥 프로젝트';
 if(requested==='52'||requested==='intro'){
