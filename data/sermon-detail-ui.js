@@ -47,7 +47,7 @@ const research=window.SERMON_RESEARCH_SOURCES?.[String(sermon.order)]||null;
 const commentaryCards=(research?.commentaries||[]).map(x=>`<div class="reference-book sermon-research-entry"><strong>${safe(x.author)} — <i>${safe(x.title)}</i></strong><small>${safe(x.series)}</small><p>${safe(x.note)}</p></div>`).join('');
 const systematicCards=(research?.systematics||[]).map(x=>`<a class="reference-book sermon-research-entry" href="${safe(x.url)}" target="_blank" rel="noopener noreferrer"><strong>${safe(x.author)} — <i>${safe(x.title)}</i></strong><p>${safe(String(x.note||'').replace(/\s*[—–-]\s*Theo10 도서별 연구 요약\s*$/,'').trim())}</p><span class="reference-book-link">Theo10 연구 요약 읽기</span></a>`).join('');
 const researchSections=research?`<section class="section sermon-research-section"><h2>주해 참고 주석</h2><div class="sermon-reference-grid">${commentaryCards}</div><h2 class="sermon-research-theo-heading">조직신학 연구 참고 · Theo10</h2><div class="sermon-reference-grid">${systematicCards}</div></section>`:'';
-const audioBlock=sermon.audio?`<section class="section" id="sermonNarration"><h2>설교 음성 낭독</h2><audio id="incarnationAudio" controls preload="metadata" src="${safe(sermon.audio.src)}" style="width:100%" aria-label="성육신하신 하나님의 영광 낭독"></audio><p class="sermon-research-note">최종 원고 전체 · 한국어 낭독</p><div class="ref-items">${sermon.audio.chapters.map((x,i)=>`<button class="ref-button" type="button" data-audio-chapter="${i}">${safe(x.label)}</button>`).join('')}</div><p><a href="${safe(sermon.audio.src)}" download>낭독 MP3 내려받기</a></p></section>`:'';
+const audioBlock=sermon.audio?`<section class="section" id="sermonNarration"><h2>설교 음성 낭독</h2><audio id="incarnationAudio" controls preload="metadata" src="${safe(sermon.audio.src)}" style="width:100%" aria-label="성육신하신 하나님의 영광 낭독"></audio><p class="sermon-research-note">최종 원고 전체 · 한국어 낭독</p><div class="ref-items"><button class="ref-button" type="button" id="incarnationFullAudio">전체 듣기</button>${sermon.audio.chapters.map((x,i)=>`<button class="ref-button" type="button" data-audio-chapter="${i}">${safe(x.label)}</button>`).join('')}</div><p><a href="${safe(sermon.audio.src)}" download>낭독 MP3 내려받기</a></p></section>`:'';
 root.innerHTML=`<header class="document-header"><small>${special?safe(sermon.specialEdition):'SERMON '+String(sermon.order).padStart(2,'0')} · ${safe(sermon.topic)}</small>${sermon.draft===true?'<div class="sermon-draft-banner" role="status">초안 · 검토 및 확정 전</div>':''}<h1>${safe(sermon.title)}</h1>${sermon.question?`<p class="sermon-detail-question">${safe(sermon.question)}</p>`:''}<p class="sermon-header-status">${sermon.draft===true?'초안 · 주해 및 주석 검토 전 · 강단용 아웃라인과 단락형 원고 임시 제공':sermon.manuscriptFinalized?'설교 원고 확정 · 강단용 상세 아웃라인 제공':'설교원고 준비중'}</p></header><div class="document-body">
 
 <section class="section"><h2>주제문</h2><p>${safe(sermon.mainStatement||'')}</p></section>
@@ -62,7 +62,13 @@ ${manuscript}
 ${researchSections}
 ${sermon.researchNotesHtml||''}
 </div>`;
-if(special){const player=document.getElementById('incarnationAudio');if(player)root.querySelectorAll('[data-audio-chapter]').forEach(btn=>btn.addEventListener('click',()=>{const cue=sermon.audio.chapters[Number(btn.dataset.audioChapter)];if(cue){player.currentTime=cue.t;player.play().catch(()=>{});}}));}
+if(special){const player=document.getElementById('incarnationAudio');if(player){
+ const full=document.getElementById('incarnationFullAudio'), buttons=[full,...root.querySelectorAll('[data-audio-chapter]')];
+ function playFile(src,selected){if(player.getAttribute('src')!==src)player.src=src;buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===selected)));player.play().catch(()=>{});}
+ buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn===full)));
+ full.addEventListener('click',()=>playFile(sermon.audio.src,full));
+ buttons.slice(1).forEach(btn=>btn.addEventListener('click',()=>{const i=Number(btn.dataset.audioChapter);if(sermon.audio.chapters[i])playFile(sermon.audio.src.replace(/\.mp3$/, '-'+i+'.mp3'),btn);}));
+}}
 // 강단용 상세 아웃라인 내 실제 성경 장·절 표기는 그대로 보존하며
 // 보조 성경구절과 동일한 미리보기 동작을 제공합니다 (마우스/키보드/터치).
 // 장절이 없는 본문 설명이나 자연어 구절 표현은 임의로 링크하지 않습니다.
