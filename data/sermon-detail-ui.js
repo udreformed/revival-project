@@ -7,12 +7,21 @@ const nav=document.getElementById('sermonTopNav');
 const following=document.getElementById('sermonFollowingList');
 const popover=document.getElementById('versePopover');
 const verses=document.getElementById('popoverVerses');
-const order=Number(new URLSearchParams(location.search).get('sermon'))||1;
-const sermon=all.find(s=>s.order===order)||all[0];
+const requested=new URLSearchParams(location.search).get('sermon');
+const order=requested==='52'?10:Number(requested)||1;
+const intro=requested==='intro';
+const sermon=intro?window.SERMON_SERIES_INTRO:(all.find(s=>s.order===order)||all[0]);
 if(!sermon||!root||!nav||!following||!popover||!verses)return;
 const safe=K.safe;
 document.title=sermon.title+' | 하나님의 성품 시리즈 설교 | 부흥 프로젝트';
-const special=Boolean(sermon.specialEdition);
+if(requested==='52'){
+ const url=new URL(location.href);
+ url.searchParams.set('sermon','10');
+ history.replaceState(null,'',url);
+}
+const numbered=(!intro?'SERMON '+String(sermon.order).padStart(2,'0')+' · ':'');
+const edition=sermon.editionLabel?`<span class="sermon-edition-label">[${safe(sermon.editionLabel)}]</span> · `:'';
+
 const mainRefs=sermon.primaryRefs||[];
 const extra=sermon.extraRefs||[];
 // 설교 흐름: 구절 표시는 숨기되 본문 참조 데이터는 보존합니다.
@@ -47,10 +56,10 @@ const research=window.SERMON_RESEARCH_SOURCES?.[String(sermon.order)]||null;
 const commentaryCards=(research?.commentaries||[]).map(x=>`<div class="reference-book sermon-research-entry"><strong>${safe(x.author)} — <i>${safe(x.title)}</i></strong><small>${safe(x.series)}</small><p>${safe(x.note)}</p></div>`).join('');
 const systematicCards=(research?.systematics||[]).map(x=>`<a class="reference-book sermon-research-entry" href="${safe(x.url)}" target="_blank" rel="noopener noreferrer"><strong>${safe(x.author)} — <i>${safe(x.title)}</i></strong><p>${safe(String(x.note||'').replace(/\s*[—–-]\s*Theo10 도서별 연구 요약\s*$/,'').trim())}</p><span class="reference-book-link">Theo10 연구 요약 읽기</span></a>`).join('');
 const researchSections=research?`<section class="section sermon-research-section"><h2>주해 참고 주석</h2><div class="sermon-reference-grid">${commentaryCards}</div><h2 class="sermon-research-theo-heading">조직신학 연구 참고 · Theo10</h2><div class="sermon-reference-grid">${systematicCards}</div></section>`:'';
-root.innerHTML=`<header class="document-header"><small>${special?safe(sermon.specialEdition):'SERMON '+String(sermon.order).padStart(2,'0')} · ${safe(sermon.topic)}</small>${sermon.draft===true?'<div class="sermon-draft-banner" role="status">초안 · 검토 및 확정 전</div>':''}<h1>${safe(sermon.title)}</h1>${sermon.question?`<p class="sermon-detail-question">${safe(sermon.question)}</p>`:''}<p class="sermon-header-status">${sermon.draft===true?'초안 · 주해 및 주석 검토 전 · 강단용 아웃라인과 단락형 원고 임시 제공':sermon.manuscriptFinalized?'설교 원고 확정 · 강단용 상세 아웃라인 제공':'설교원고 준비중'}</p></header><div class="document-body">
+root.innerHTML=`<header class="document-header"><small>${numbered}${edition}${safe(sermon.topic)}</small>${sermon.draft===true?'<div class="sermon-draft-banner" role="status">초안 · 검토 및 확정 전</div>':''}<h1>${safe(sermon.title)}</h1>${sermon.question?`<p class="sermon-detail-question">${safe(sermon.question)}</p>`:''}<p class="sermon-header-status">${sermon.draft===true?'초안 · 주해 및 주석 검토 전 · 강단용 아웃라인과 단락형 원고 임시 제공':sermon.manuscriptFinalized?'설교 원고 확정 · 강단용 상세 아웃라인 제공':'설교원고 준비중'}</p></header><div class="document-body">
 
 <section class="section"><h2>주제문</h2><p>${safe(sermon.mainStatement||'')}</p></section>
-<section class="section"><h2>성경본문 · ${special?'개역개정 4판':'개역한글'}</h2><div class="scripture-passage" id="mainVerses"></div><button class="scripture-more-button" id="mainVersesToggle" type="button" aria-controls="mainVerses" aria-expanded="false" hidden>더 보기</button></section>
+<section class="section"><h2>성경본문 · 개역개정 4판</h2><div class="scripture-passage" id="mainVerses"></div><button class="scripture-more-button" id="mainVersesToggle" type="button" aria-controls="mainVerses" aria-expanded="false" hidden>더 보기</button></section>
 <section class="section"><h2>${sermon.manuscriptFinalized||sermon.draft===true?'보조 성경구절':'보조·후보 성경구절'}</h2><div class="ref-items">${refItems||'<p>기록된 보조·후보 구절이 없습니다.</p>'}</div></section>
 <section class="section"><h2>주제단락</h2><p>${safe(sermon.themeParagraph||'')}</p></section>
 <section class="section"><h2>설교 흐름</h2><div class="sermon-flow">${outline||'<p>준비 중입니다.</p>'}</div></section>
@@ -60,7 +69,7 @@ ${manuscript}
 ${researchSections}
 ${sermon.researchNotesHtml||''}
 </div>`;
-if(special&&sermon.audio){
+if(sermon.audio){
  const reading=document.getElementById('sermonFullText');
  const panel=document.createElement('section');
  panel.id='sermonNarration';
@@ -238,7 +247,7 @@ function openPopover(ref,btn){
   const token=displayToken;
   activeTrigger=btn;
   popover.hidden=false;
-  document.getElementById('popoverTitle').textContent=ref.text+(special?' · 개역개정 4판':' · 개역한글');
+  document.getElementById('popoverTitle').textContent=ref.text+' · 개역개정 4판';
   const body=document.createElement('div');verses.replaceChildren(body);
   K.show([ref],body);
   positionPopover(btn);
@@ -272,11 +281,11 @@ document.addEventListener('pointerdown',e=>{
 window.addEventListener('resize',()=>positionPopover(activeTrigger));
 window.addEventListener('scroll',()=>positionPopover(activeTrigger),{passive:true});
 const i=all.findIndex(x=>x.order===sermon.order),prev=all[(i+all.length-1)%all.length],next=all[(i+1)%all.length];
-nav.innerHTML=special?'<a href="/#sermon">← 하나님의 성품 시리즈 설교</a>':`<a href="sermon-detail.html?sermon=${prev.order}">← 이전 설교<br><small>${safe(prev.title)}</small></a><a href="sermon-detail.html?sermon=${next.order}">다음 설교 →<br><small>${safe(next.title)}</small></a>`;
+nav.innerHTML=intro?'<a href="/#sermon">← 하나님의 성품 시리즈 설교</a><a href="sermon-detail.html?sermon=1">1번 설교 →</a>':`<a href="sermon-detail.html?sermon=${prev.order}">← 이전 설교<br><small>${safe(prev.title)}</small></a><a href="sermon-detail.html?sermon=${next.order}">다음 설교 →<br><small>${safe(next.title)}</small></a>`;
 // Continue from the current sermon to the end and then wrap to sermon 1.
 // The current sermon itself is excluded, yielding exactly 49 other entries.
-const followingSermons=special?all.filter(x=>x.order>=1&&x.order<=50):Array.from({length:all.length-1},(_,offset)=>all[(i+offset+1)%all.length]);
-following.innerHTML=`<h2>하나님의 성품 시리즈 설교 목록 <small>${special?'정규 설교 ':'다음 순서부터 '}${followingSermons.length}편</small></h2><ol class="sermon-following-grid">${followingSermons.map(s=>
+const followingSermons=intro?all:Array.from({length:all.length-1},(_,offset)=>all[(i+offset+1)%all.length]);
+following.innerHTML=`<h2>하나님의 성품 시리즈 설교 목록 <small>${intro?'정규 설교 ':'다음 순서부터 '}${followingSermons.length}편</small></h2><ol class="sermon-following-grid">${followingSermons.map(s=>
   `<li><a href="sermon-detail.html?sermon=${encodeURIComponent(s.order)}"><span class="sermon-following-number">${String(s.order).padStart(2,'0')}회</span><span class="sermon-following-title">${safe(s.title)}</span><span class="sermon-following-topic">${safe(s.topic||'')}</span></a></li>`
 ).join('')}</ol>`;
 })();
