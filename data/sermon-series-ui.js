@@ -13,13 +13,12 @@ function render(){
  const s=all[idx];
  card.href='sermon-detail.html?sermon='+encodeURIComponent(s.order);
  const final=s.manuscriptFinalized===true&&typeof s.manuscriptHtml==='string'&&s.manuscriptHtml.trim().length>0;
- card.setAttribute('aria-label','설교 '+s.order+'회: '+s.title+(final?' · 원고확정':' · 설교 개요'));
+ card.setAttribute('aria-label','설교 '+s.order+'회: '+s.title+(final?' · 원고보기':' · 설교 개요'));
 
  card.innerHTML='<div class="sermon-card-left">'
-   +'<span class="sermon-single-number">SERMON '+String(s.order).padStart(2,'0')+'</span>'
-   +(final?'<span class="sermon-final-badge">원고확정</span>':s.draft===true?'<span class="sermon-draft-badge">초안 · 검토 전</span>':'')
-   +'<h3>'+safe(s.title)+'</h3>'
-   +'<span class="sermon-card-open" aria-hidden="true">'+(final?'원고보기':'설교 개요 보기')+'</span>'
+   +'<div class="sermon-card-meta"><span class="sermon-single-number">SERMON '+String(s.order).padStart(2,'0')+'</span>'
+   +(final?'<span class="sermon-final-badge">원고보기</span>':s.draft===true?'<span class="sermon-draft-badge">초안 · 검토 전</span>':'<span class="sermon-overview-badge">개요보기</span>')
+   +'</div><h3>'+safe(s.title)+'</h3>'
    +'</div><div class="sermon-card-right">'
    +'<section class="sermon-card-panel">'
    +'<p class="sermon-single-question">'+safe(s.question||'')+'</p></section>'
