@@ -85,6 +85,7 @@
   if (Number(new URLSearchParams(window.location.search).get('sermon')) !== 4) return;
 
   function installSermon04TTS() {
+    if(window.SERMON_SHARED_TTS)return;
     const root = document.getElementById('sermonFullText');
     if (!root || root.dataset.sermon04TtsReady === 'yes') return;
     const allHeadings = Array.from(root.querySelectorAll('h3'));
@@ -412,7 +413,7 @@
 (function () {
   'use strict';
   if (typeof document === 'undefined') return;
-  var source = 'data/sermon-05-content.js?v=20261124-standalone05-v1';
+  var source = 'data/sermon-05-content.js?v=20261223-jinho-v1';
   if (document.readyState === 'loading' && document.currentScript) {
     // 기존 index.html / sermon-detail.html에 HTML 변경 없이 동기 삽입.
     document.write('<script src="' + source + '"><\/script>');
@@ -512,7 +513,7 @@
   'use strict';
   if (typeof document === 'undefined') return;
   var files = ['sermon-06-content.js', 'sermon-07-content.js'];
-  var version = '20261124-standalone-v1';
+  var version = '20261223-jinho-v1';
   if (document.readyState === 'loading' && document.currentScript) {
     files.forEach(function (name) {
       document.write('<script src="data/' + name + '?v=' + version + '"><\/script>');

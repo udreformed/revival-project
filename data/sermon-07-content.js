@@ -27,6 +27,8 @@
       anchor.innerHTML = card.innerHTML + '<span class="reference-book-link">' + item[2] + '</span>';
       card.replaceWith(anchor);
     });
+    // 공통 낭독 사용 시 참고 도서 링크까지만 설치합니다.
+    if(window.SERMON_SHARED_TTS)return;
     // 제7회 전용 한국어 브라우저 TTS. MP3 다운로드가 아닌 기기 음성합성입니다.
     const manuscript = document.getElementById('sermonFullText');
     if (!manuscript || manuscript.dataset.sermon07TtsReady === 'yes') return;

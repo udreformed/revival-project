@@ -72,7 +72,7 @@ ${manuscript}
 ${researchSections}
 ${sermon.researchNotesHtml||''}
 </div>`;
-if(sermon.audio){
+if(sermon.audio&&!window.SERMON_SHARED_TTS){
  const reading=document.getElementById('sermonFullText');
  const panel=document.createElement('section');
  panel.id='sermonNarration';

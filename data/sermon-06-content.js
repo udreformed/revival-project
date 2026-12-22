@@ -44,6 +44,7 @@
   if (Number(new URLSearchParams(window.location.search).get('sermon')) !== 6) return;
 
   function setupSermon06Speech() {
+    if(window.SERMON_SHARED_TTS)return;
     const root = document.getElementById('sermonFullText');
     if (!root || root.dataset.sermon06TtsReady === 'yes') return;
     const headings = Array.from(root.querySelectorAll('h3')).filter(function (heading) {

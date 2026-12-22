@@ -112,8 +112,8 @@ else initLabels();
 /* 제8회만: 제7회와 같은 파일 분리형 음성 낭독과 참고도서 아래 신학 각주. */
 (function(){'use strict';
  if(new URLSearchParams(location.search).get('sermon')!=='8')return;
- var list=['data/sermon-08-tts-sync.js?v=20261201-short-v2',
-           'data/sermon-08-theology-footnote.js?v=20261201-short-v2'];
+ var list=['data/sermon-08-theology-footnote.js?v=20261201-short-v2'];
+ if(!window.SERMON_SHARED_TTS)list.unshift('data/sermon-08-tts-sync.js?v=20261201-short-v2');
  list.forEach(function(src){
    if(document.querySelector('script[src^="'+src.split('?')[0]+'"]'))return;
    if(document.readyState==='loading')document.write('<script src="'+src+'"><\/script>');
@@ -125,7 +125,7 @@ else initLabels();
 (function(){'use strict';
  var list=['data/sermon-09-content.js?v=20261213-outline-v3'];
  if(new URLSearchParams(location.search).get('sermon')==='9'){
-   list.push('data/sermon-09-extras.js?v=20261213-outline-v3');
+   list.push('data/sermon-09-extras.js?v=20261223-jinho-v1');
  }
  list.forEach(function(src){
    if(document.querySelector('script[src^="'+src.split('?')[0]+'"]'))return;
@@ -142,7 +142,7 @@ else initLabels();
 (function(){'use strict';
  if(!document.getElementById('sermonDocument'))return;
  var order=Number(new URLSearchParams(location.search).get('sermon'))||1;
- var file=(order>=1 && order<=8)?'sermon-jinho-01-08.js':
+ var file=(order>=1 && order<=8 && !window.SERMON_SHARED_TTS)?'sermon-jinho-01-08.js':
           order===9?'sermon-09-references-unified.js':null;
  if(!file)return;
  var src='data/'+file+'?v='+(order===9?'20261213-final-v2':'20261210-jinho-unified-v1');
@@ -160,7 +160,7 @@ else initLabels();
  const videos=Object.freeze({
   1:'RDpZyVdUgx8', 2:'XOS1eHrpEeo', 3:'lzOJsopNwgE',
   4:'OWMCI3j24to', 5:'m80o0_xpaxY', 6:'vPFpRHGyX00',
-  7:'SREZBtsFiCg', 8:'f_pNvyl1tXQ', 9:'fhxeIcGIznM'
+  7:'SREZBtsFiCg', 8:'f_pNvyl1tXQ', 9:'fhxeIcGIznM', 10:'OuYRweNgpSM'
  });
  function init(){
   const root=document.getElementById('sermonDocument');

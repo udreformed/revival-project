@@ -57,6 +57,7 @@
   if (Number(new URLSearchParams(window.location.search).get('sermon')) !== 5) return;
 
   function installSermon05TTS() {
+    if(window.SERMON_SHARED_TTS)return;
     const root = document.getElementById('sermonFullText');
     if (!root || root.dataset.sermon05TtsReady === 'yes') return;
     const allHeadings = Array.from(root.querySelectorAll('h3'));

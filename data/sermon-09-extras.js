@@ -146,6 +146,8 @@
       });
     }
 
+    // 공통 낭독 사용 시 연구 각주와 공유 기능까지만 설치합니다.
+    if(window.SERMON_SHARED_TTS)return;
     // 원고 DOM을 그대로 읽어 원고 변경과 음성 낭독 불일치가 발생하지 않도록 합니다.
     if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return;
     const synth = window.speechSynthesis;
