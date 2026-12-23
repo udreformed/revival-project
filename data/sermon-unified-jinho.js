@@ -22,7 +22,12 @@
       '.sermon-narration-controls .sermon-jinho-full{background:#196e5b;border-color:#196e5b;color:#fff;font-weight:800}',
       '.sermon-narration-controls button:focus-visible,.sermon-narration-part:focus-visible,.sermon-narration-controls select:focus-visible{outline:2px solid #1b806c;outline-offset:2px}',
       '.sermon-narration-part{display:block;margin:-6px 0 12px}',
-      '.sermon-manuscript .sermon-jinho-reading{background:#edf8ee;border-left:3px solid #1e856b;padding-left:9px}',
+      '.sermon-manuscript .sermon-jinho-reading{background:#e2f4e8;box-shadow:inset 3px 0 #1e856b;padding-left:9px}',
+      '#sermonDocument.sermon-jinho-following{overflow:visible}',
+      '#sermonDocument.sermon-jinho-following .document-header{border-radius:14px 14px 0 0}',
+      '#sermonNarration.is-following{position:sticky;top:0;top:env(safe-area-inset-top,0px);z-index:110;box-shadow:0 5px 15px #17394422;background:#f2f9f5}',
+      '#sermonNarration .sermon-current-heading{font:800 15px/1.5 system-ui,sans-serif;margin:7px 0 0!important;color:#214f46;padding:7px 0 0;border-top:1px solid #bfd8cc;overflow-wrap:anywhere}',
+      '#sermonNarration .sermon-current-heading[hidden]{display:none!important}',
       '.sermon-manuscript .sermon-narration-status[data-unavailable="1"]{color:#843e23}',
       '.sermon-narration button,.sermon-narration select,.sermon-narration-part{touch-action:manipulation}',
       '@media(max-width:700px){.sermon-narration{padding:12px}.sermon-narration button,.sermon-narration select,.sermon-narration-part{font-size:13px;padding:8px 9px}}'
@@ -39,13 +44,16 @@
       '<button type="button" data-pause disabled>일시정지</button>' +
       '<button type="button" data-stop disabled>정지</button>' +
       '<label>속도 <select aria-label="낭독 속도"><option value="0.8">0.8배</option><option value="0.9">0.9배</option><option value="1" selected>1.0배</option><option value="1.1">1.1배</option><option value="1.2">1.2배</option></select></label>' +
-      '</div><p class="sermon-narration-status" role="status" aria-live="polite"></p>';
+      '<button type="button" data-copy-manuscript>원고전체복사하기</button>' +
+      '</div><p class="sermon-current-heading" aria-label="현재 낭독 대지" hidden></p><p class="sermon-narration-status" role="status" aria-live="polite"></p>';
     reading.prepend(panel);
     const full = panel.querySelector('[data-play-full]');
     const pause = panel.querySelector('[data-pause]');
     const stop = panel.querySelector('[data-stop]');
     const rate = panel.querySelector('select');
     const status = panel.querySelector('[role=status]');
+    const currentHeading = panel.querySelector('.sermon-current-heading');
+    const copyButton = panel.querySelector('[data-copy-manuscript]');
 
     function findJinho() {
       if (!supported) return null;
@@ -56,7 +64,7 @@
       } catch (_) { return null; }
     }
     function sayStatus(message, unavailable = false) {
-      status.textContent = message;
+      if (status.textContent !== message) status.textContent = message;
       status.dataset.unavailable = unavailable ? '1' : '0';
     }
     const noVoice = '이 기기의 브라우저에서 Jinho(진호) 한국어 음성을 찾을 수 없습니다. 기기의 음성 설정을 확인해 주세요. 다른 목소리로 자동 낭독하지 않습니다.';
@@ -71,6 +79,66 @@
       clone.querySelectorAll('button,select,audio,video,script,style,.sermon-incarnation-note-link,.sermon09-footnote,.sermon-source-notes').forEach(n=>n.remove());
       return (clone.textContent || '').replace(/\s+/g,' ').trim();
     }
+    // Copy the current rendered manuscript, not a cached or separate copy of the draft.
+    // Word receives styled HTML plus a plain-text representation for messaging apps.
+    const copyLabel = '원고전체복사하기';
+    let copyTimer;
+    function copyNotice(text) {
+      window.clearTimeout(copyTimer);
+      copyButton.textContent=text;
+      copyTimer=window.setTimeout(()=>{copyButton.textContent=copyLabel;},2500);
+    }
+    function manuscriptClipboard() {
+      const clone=reading.cloneNode(true);
+      clone.removeAttribute('hidden');
+      clone.querySelectorAll('.sermon-narration,button,select,input,audio,video,script,style,[hidden],.sermon-incarnation-note-link,.sermon09-footnote,.sermon-source-notes,.sermon-incarnation-research,.sermon-research-section,.sermon09-notes').forEach(el=>el.remove());
+      clone.querySelectorAll('*').forEach(el=>{
+        el.removeAttribute('id');
+        el.removeAttribute('class');
+        el.removeAttribute('aria-hidden');
+        el.removeAttribute('style');
+      });
+      clone.querySelectorAll('h1,h2,h3').forEach(el=>el.style.cssText='font-size:18pt;font-weight:bold;line-height:1.4;margin:18pt 0 10pt;color:#214f46');
+      clone.querySelectorAll('h4,h5,h6').forEach(el=>el.style.cssText='font-size:14pt;font-weight:bold;line-height:1.4;margin:14pt 0 8pt;color:#214f46');
+      clone.querySelectorAll('p').forEach(el=>el.style.cssText='font-size:12pt;line-height:1.65;margin:0 0 12pt');
+      clone.querySelectorAll('blockquote').forEach(el=>el.style.cssText='font-size:12pt;border-left:2pt solid #267f71;padding-left:12pt;margin:12pt 0;line-height:1.65');
+      clone.querySelectorAll('ul,ol').forEach(el=>el.style.cssText='margin:0 0 12pt;padding-left:24pt');
+      clone.querySelectorAll('li').forEach(el=>el.style.cssText='font-size:12pt;line-height:1.65;margin:0 0 6pt');
+      const blocks=Array.from(clone.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,blockquote')).filter(el=>!(el.tagName==='P'&&el.closest('li,blockquote'))&&!(el.tagName==='LI'&&el.parentElement?.closest('li,blockquote')));
+      const plain=blocks.map(el=>(el.textContent||'').replace(/\s+/g,' ').trim()).filter(Boolean).join('\n\n') || (clone.textContent||'').trim();
+      const html='<div style="font-family:Malgun Gothic,Apple SD Gothic Neo,sans-serif;font-size:12pt;line-height:1.65;color:#273e39">'+clone.innerHTML+'</div>';
+      return {plain,html};
+    }
+    function copyFallback(data) {
+      const field=document.createElement('textarea');
+      field.value=data.plain;field.style.cssText='position:fixed;left:-9999px;top:0';
+      document.body.appendChild(field);
+      const prior=document.activeElement;
+      let rich=false;
+      const handler=e=>{if(e.clipboardData){e.preventDefault();e.clipboardData.setData('text/plain',data.plain);e.clipboardData.setData('text/html',data.html);rich=true;}};
+      document.addEventListener('copy',handler,{once:true});field.select();
+      let ok=false;
+      try{ok=document.execCommand('copy');}catch(_){}
+      finally{document.removeEventListener('copy',handler);field.remove();prior?.focus({preventScroll:true});}
+      if(!ok)throw new Error('copy failed');
+      return rich;
+    }
+    copyButton.addEventListener('click',async()=>{
+      const data=manuscriptClipboard();
+      try{
+        if(navigator.clipboard?.write&&window.ClipboardItem&&window.isSecureContext){
+          try {
+            await navigator.clipboard.write([new ClipboardItem({
+              'text/html':new Blob([data.html],{type:'text/html'}),
+              'text/plain':new Blob([data.plain],{type:'text/plain'})
+            })]);
+            copyNotice('원고 복사 완료');
+            return;
+          } catch(_){}
+        }
+        copyNotice(copyFallback(data)?'원고 복사 완료':'텍스트 복사 완료');
+      }catch(_){copyNotice('복사 실패 · 다시 시도');}
+    });
     // 문단 내부의 인용과 목록은 한 번만 읽고, 후첨 연구·버튼은 낭독하지 않습니다.
     function snapshot(section) {
       const result = [];
@@ -109,7 +177,21 @@
     let generation = 0, queue = [], pos = 0, playing = false, paused = false;
     let active = null, currentUtterance = null, timer = null, highlighted = null;
     const partButtons = new Map();
-    function paint() {
+    let followFrame = null;
+    // Only scroll on a new paragraph, not on each short TTS chunk within it.
+    function follow(el) {
+      if (followFrame !== null) window.cancelAnimationFrame(followFrame);
+      followFrame = window.requestAnimationFrame(()=>{
+        followFrame = null;
+        if (!playing || paused || highlighted !== el || !el.isConnected) return;
+        const top = el.getBoundingClientRect().top + window.scrollY;
+        const offset = panel.getBoundingClientRect().height + (parseFloat(getComputedStyle(panel).top)||0) + 12;
+        window.scrollTo({top:Math.max(0,top-offset),behavior:'auto'});
+      });
+    }
+    function paint(forceFollow = false) {
+      documentRoot.classList.toggle('sermon-jinho-following',playing);
+      panel.classList.toggle('is-following',playing);
       pause.disabled = !playing;
       stop.disabled = !playing;
       pause.textContent = paused ? '이어서 듣기' : '일시정지';
@@ -120,9 +202,21 @@
         btn.classList.toggle('is-playing',state);
         btn.setAttribute('aria-pressed',String(state));
       });
-      if (highlighted) highlighted.classList.remove('sermon-jinho-reading');
-      highlighted = playing ? queue[pos]?.element || null : null;
-      if (highlighted) highlighted.classList.add('sermon-jinho-reading');
+      const item = playing ? queue[pos] : null;
+      const next = paused && highlighted ? highlighted : item?.element || null;
+      if (!paused || !currentHeading.textContent) {
+        const title = playing ? (item?.heading ? cleanText(item.heading) : (active ? cleanText(active) : '설교 원고')) : '';
+        if(currentHeading.textContent !== title) currentHeading.textContent = title;
+      }
+      currentHeading.hidden = !playing;
+      const changed = highlighted !== next;
+      if (changed) {
+        if (highlighted) highlighted.classList.remove('sermon-jinho-reading');
+        highlighted = next;
+        if (highlighted) highlighted.classList.add('sermon-jinho-reading');
+      }
+      if (highlighted && playing && !paused && (changed || forceFollow)) follow(highlighted);
+      if (!playing && followFrame !== null) {window.cancelAnimationFrame(followFrame);followFrame=null;}
     }
     function finish(message, unavailable = false) {
       generation++;
@@ -218,7 +312,7 @@
         if (!currentUtterance) speakNext(generation);
         else sayStatus(describe()+' · 낭독 중');
       }
-      paint();
+      paint(!paused);
     });
     if (supported && synth.addEventListener) synth.addEventListener('voiceschanged',()=>{if(!playing)readyStatus();});
     new MutationObserver(()=>{if(reading.hidden && playing) {finish();readyStatus();}}).observe(reading,{attributes:true,attributeFilter:['hidden']});
