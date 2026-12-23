@@ -193,25 +193,46 @@ else initLabels();
   }
   function ensure(){
    const header=root.querySelector('.document-header');
-   if(!header||!header.querySelector('.sermon-header-status'))return;
+   if(!header)return;
    const native=Array.from(header.querySelectorAll('button,a')).find(el=>!el.closest('.sermon-video-toolbar')&&el.id!=='sermonExplanationVideo'&&(/카카오톡\s*공유|링크\s*복사/.test(el.textContent)||el.id==='sermon09Copy'));
    let toolbar=header.querySelector('.sermon-video-toolbar');
    let link=header.querySelector('#sermonExplanationVideo');
    if(!link&&videoId){link=document.createElement('a');link.id='sermonExplanationVideo';link.className='sermon-video-link';link.textContent='해설영상보기';link.href='https://www.youtube.com/watch?v='+videoId;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label','해설영상보기 (유튜브, 새 탭)');}
+   const manuscript=root.querySelector('#sermonFullText');
+   const toggle=root.querySelector('#sermonReadToggle');
+   let open=header.querySelector('#sermonOpenManuscript');
+   if(!open&&manuscript&&toggle){
+    open=document.createElement('button');open.type='button';open.id='sermonOpenManuscript';open.className='sermon-video-link';
+    open.textContent='설교원고보기';open.setAttribute('aria-controls','sermonFullText');
+    open.addEventListener('click',()=>{
+     const content=root.querySelector('#sermonFullText'),control=root.querySelector('#sermonReadToggle');
+     if(!content||!control)return;
+     if(content.hidden)control.click();
+     control.scrollIntoView({behavior:'smooth',block:'start'});
+     control.focus({preventScroll:true});
+    });
+   }
+   if(open&&manuscript)open.setAttribute('aria-expanded',String(!manuscript.hidden));
    if(native){
     if(link&&native.nextElementSibling!==link)native.insertAdjacentElement('afterend',link);
+    const adjacent=link||native;
+    if(open&&adjacent.nextElementSibling!==open)adjacent.insertAdjacentElement('afterend',open);
     if(toolbar)toolbar.remove();
    }else{
     if(!toolbar){
      toolbar=document.createElement('div');toolbar.className='sermon-video-toolbar';
      const share=document.createElement('button');share.type='button';share.textContent=order===0?'링크 복사 · 카카오톡 공유':'제'+order+'회 링크 복사 · 카카오톡 공유';
      const status=document.createElement('span');status.className='sermon-video-copy-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
-     share.addEventListener('click',()=>copyShare(status));toolbar.appendChild(share);if(link)toolbar.appendChild(link);toolbar.appendChild(status);header.appendChild(toolbar);
-    }else if(link&&link.parentElement!==toolbar){toolbar.insertBefore(link,toolbar.querySelector('.sermon-video-copy-status'));}
+     share.addEventListener('click',()=>copyShare(status));toolbar.appendChild(share);toolbar.appendChild(status);header.appendChild(toolbar);
+    }
+    const status=toolbar.querySelector('.sermon-video-copy-status');
+    if(link&&link.parentElement!==toolbar)toolbar.insertBefore(link,status);
+    if(open&&open.parentElement!==toolbar)toolbar.insertBefore(open,status);
+    if(link&&open&&link.nextElementSibling!==open)link.insertAdjacentElement('afterend',open);
    }
   }
   ensure();
-  const observer=new MutationObserver(ensure);observer.observe(root,{childList:true,subtree:true});
+  const observer=new MutationObserver(ensure);observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
   window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
