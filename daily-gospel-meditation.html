@@ -108,7 +108,7 @@ function renderVideo(m,d,hasText){
   if(!video||!VIDEO_ID.test(video.id)){
     videoEmbed.replaceChildren();videoBox.hidden=true;currentVideo=null;return;
   }
-  videoName.textContent=video.title||m+'월 '+d+'일 복음묵상';
+  videoName.textContent=entries[String(m)]?.[String(d)]?.title||m+'월 '+d+'일 복음묵상';
   videoBox.hidden=false;
   // 연결 목록만 새로고침된 경우 현재 재생 중인 영상을 끊지 않습니다.
   if(currentVideo===video.id&&videoEmbed.querySelector('iframe'))return;

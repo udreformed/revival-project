@@ -30,22 +30,39 @@ DATE_RE = re.compile(r"(?<!\d)(\d{1,2})\s*월\s*(\d{1,2})\s*일(?!\d)")
 VIDEO_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 
 
-def date_from_title(title: str) -> str | None:
+def parse_gospel_title(title: str) -> tuple[str, str] | None:
+    """Accept legacy date-first and current title-first, with an exact dated marker."""
     text = unicodedata.normalize("NFC", title).strip()
-    if not re.match(r"^복음\s*묵상\b", text):
-        # \b can behave differently when there is no whitespace following
-        # Hangul; allow directly followed digits as well.
-        if not re.match(r"^복음\s*묵상(?=\s|\d)", text):
-            return None
-    found = DATE_RE.search(text)
-    if not found:
+    old = re.fullmatch(r"복음\s*묵상\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일\s*[-—–:|]?\s*(.+)", text)
+    new = re.fullmatch(r"(.+?)\s*\(복음\s*묵상\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일\s*\)", text)
+    if old:
+        month, day = map(int, old.groups()[:2])
+        phrase = old.group(3).strip()
+        if phrase.startswith("(") and phrase.endswith(")"):
+            phrase = phrase[1:-1].strip()
+    elif new:
+        month, day = map(int, new.groups()[1:])
+        phrase = new.group(1).strip()
+    else:
         return None
-    month, day = map(int, found.groups())
     try:
-        dt.date(2024, month, day)  # leap year validates Feb 29
+        dt.date(2024, month, day)
     except ValueError:
         return None
-    return f"{month:02d}-{day:02d}"
+    if not phrase or not phrase.strip("()—–-|: "):
+        return None
+    return f"{month:02d}-{day:02d}", phrase
+
+
+def date_from_title(title: str) -> str | None:
+    parsed = parse_gospel_title(title)
+    return parsed[0] if parsed else None
+
+
+def map_title(key: str, phrase: str) -> str:
+    # Map metadata stays in the established date-first format for consumers.
+    month, day = map(int, key.split("-"))
+    return f"복음묵상 {month}월 {day}일 {phrase}"
 
 
 def parse_time(value):
@@ -150,10 +167,11 @@ def fetch_videos(api_key):
             if not VIDEO_RE.fullmatch(video_id) or snippet.get("channelId") != CHANNEL_ID:
                 continue
             title = unicodedata.normalize("NFC", snippet.get("title") or "").strip()
-            key = date_from_title(title)
-            if key is None:
+            parsed = parse_gospel_title(title)
+            if parsed is None:
                 continue
-            item = {"id": video_id, "title": title, "published": snippet.get("publishedAt") or ""}
+            key, phrase = parsed
+            item = {"id": video_id, "title": map_title(key, phrase), "published": snippet.get("publishedAt") or ""}
             if key not in found or parse_time(item["published"]) > parse_time(found[key]["published"]):
                 found[key] = item
     if not found:
